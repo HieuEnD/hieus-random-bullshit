@@ -8,7 +8,7 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
    ```
    cd limbus-tactics && npx serve .
    ```
-2. **Giai đoạn Chuẩn Bị**: mua quân ở cửa hàng (12 Sinners của Limbus: Yi Sang, Faust, Don Quixote, Ryōshū, Meursault, Hong Lu, Heathcliff, Ishmael, Rodion, Sinclair, Outis, Gregor), đặt lên sân (số quân tối đa = cấp độ).
+2. **Giai đoạn Chuẩn Bị**: mua quân ở cửa hàng (20 Sinners & nhân vật Limbus), đặt lên **sân hex 4 hàng × 7 ô (28 ô) như TFT** (số quân tối đa = cấp độ). Phím tắt như TFT: **D** Roll · **F** Mua XP · **W** Đặt quân chọn lên sân · **E** Bán quân · **Esc** Bỏ chọn.
 3. Mua **3 bản sao cùng quân → tự ghép 2★**, đủ 9 bản → 3★.
 4. **Trang bị**: mở 🎁 Hòm Quà để nhận mảnh. Bật "Chế độ ghép" rồi chọn 2 mảnh → ghép thành trang bị hoàn thiện (21 công thức). Bấm mảnh → bấm quân để gắn (tối đa 3/quân).
 5. **Lõi EGO**: ở vòng 1-4, 3-1, 5-1 chọn 1 trong 3 Lõi nâng cấp cho cả trận (10 loại).

@@ -173,7 +173,7 @@
   for (const c of CORES) CORE_MAP[c.id] = c;
 
   const BOARD_W = 7;
-  const PLAYER_ROWS = 2;
+  const PLAYER_ROWS = 4;
   const BENCH_SIZE = 9;
   const BOARD_SIZE = PLAYER_ROWS * BOARD_W;
   const MAX_LEVEL = 9;
@@ -727,8 +727,8 @@
             armor: 35, mr: 35, maxMana: 9999
           }));
         } else {
-          const hp = 320 + 180 * r + 120 * (stage - 1);
-          const ad = 28 + 12 * r;
+          const hp = 240 + 110 * r + 60 * (stage - 1);
+          const ad = 18 + 8 * r;
           fighters.push(makeFighter({
             uid: 'e' + i, name: 'Tàn Dư Gương Vỡ', star: 1, team: 1, r: rw, c,
             hp, maxHp: hp, ad, ap: 0, as: 0.5, range: 1,
@@ -738,7 +738,7 @@
       }
       return fighters;
     }
-    const size = Math.max(2, Math.min(9, 1 + Math.round(stage * 1.3)));
+    const size = Math.max(2, Math.min(9, 1 + Math.round(stage * 1.05)));
     const w = [
       Math.max(6 - 2 * stage, 0.5),
       Math.max(stage - 0.5, 1),
@@ -747,8 +747,8 @@
       stage >= 5 ? 0.5 : 0
     ];
     const totalW = w.reduce((a, b) => a + b, 0);
-    const p2star = Math.min(0.8, Math.max(0, (stage - 2) * 0.25));
-    const scale = 1 + (stage - 2) * 0.12;
+    const p2star = Math.min(0.5, Math.max(0, (stage - 3) * 0.18));
+    const scale = 1 + (stage - 2) * 0.07;
     const slots = rng.shuffle(Array.from({ length: BOARD_SIZE }, (_, i) => i)).slice(0, size);
     for (let i = 0; i < size; i++) {
       let roll = rng.next() * totalW, cost = 1;

@@ -7,6 +7,7 @@
     'Tham Ăn': '#7ce85c', 'U Sầu': '#5cc8e8', 'Kiêu Ngạo': '#4d6bff', 'Đố Kỵ': '#c84dff'
   };
   const COST_COLORS = { 1: '#9a8fb8', 2: '#5dd97c', 3: '#6aa6ff', 4: '#c84dff', 5: '#ffd257' };
+  const TIER_STYLE = { 1: 'tier-bronze', 2: 'tier-silver', 3: 'tier-gold' };
 
   let S = null;
   const ui = { sel: null, combineMode: false, combatTimer: null };
@@ -57,104 +58,122 @@
     renderModals();
   }
 
-  function renderHud() {
-    const { stage, r } = LT.roundOf(S.roundIndex);
-    const xpNeed = S.level < LT.MAX_LEVEL ? LT.XP_NEED[S.level] : 0;
-    $('hud').innerHTML =
-      '<span class="title-ego">LIMBUS TACTICS</span>' +
-      '<span class="hud-item">❤ <div class="hpbar"><div class="hpfill" style="width:' + S.hp + '%"></div></div> ' + S.hp + '/100</span>' +
-      '<span class="hud-item big" style="color:var(--gold)">🪙 ' + S.gold + '</span>' +
-      '<span class="hud-item">Lv ' + S.level +
-      (S.level < LT.MAX_LEVEL ? ' <div class="xpbar"><div class="xpfill" style="width:' + Math.min(100, Math.round(S.xp / xpNeed * 100)) + '%"></div></div> ' + S.xp + '/' + xpNeed : ' (MAX)') +
-      '</span>' +
-      '<span class="hud-item">📍 Vòng ' + stage + '-' + r + '</span>' +
-      '<span class="hud-item">' + streakText() + '</span>' +
-      (S.chests > 0 ? '<span class="hud-item" style="color:var(--amber)">🎁 x' + S.chests + '</span>' : '') +
-      (S.phase === 'combat' ? '<span class="hud-item" style="color:var(--red)">⚔ ĐANG CHIẾN ĐẤU</span>' : '');
+  function xpNeed() {
+    return S.level < LT.MAX_LEVEL ? LT.XP_NEED[S.level] : 0;
   }
 
-  function streakText() {
-    if (S.streak.count >= 2 && S.streak.type !== 'none') {
-      return (S.streak.type === 'win' ? '🔥 Chuỗi thắng ' : '🌧 Chuỗi thua ') + S.streak.count;
-    }
-    return '—';
+  function sellRefund(unit) {
+    const def = LT.UNIT_MAP[unit.id];
+    return def ? def.cost * Math.pow(3, unit.star - 1) : 0;
+  }
+
+  function renderHud() {
+    const { stage, r } = LT.roundOf(S.roundIndex);
+    const need = xpNeed();
+    const xpPct = need ? Math.min(100, Math.round(S.xp / need * 100)) : 100;
+    const streak = (S.streak.count >= 2 && S.streak.type !== 'none')
+      ? '<span class="hud-item ' + (S.streak.type === 'win' ? 'streak-win' : 'streak-lose') + '">' +
+        (S.streak.type === 'win' ? '🔥 ' : '🌧 ') + S.streak.count + '</span>' : '';
+    $('hud').innerHTML =
+      '<div class="hud-left">' +
+        '<div class="hud-item level-box" title="Cấp độ — mua XP để lên cấp, mỗi cấp +1 ô sân">' +
+          '<span class="lv-num">' + S.level + '</span>' +
+          '<div class="lv-info"><b>Cấp ' + S.level + '</b>' +
+          (need ? '<div class="xpbar"><div class="xpfill" style="width:' + xpPct + '%"></div></div><small>' + S.xp + '/' + need + ' XP</small>' : '<small>(TỐI ĐA)</small>') +
+          '</div></div>' +
+        '<div class="hud-item hp-box">❤ <div class="hpbar"><div class="hpfill" style="width:' + S.hp + '%"></div></div> <b>' + S.hp + '</b></div>' +
+      '</div>' +
+      '<div class="hud-center">' +
+        '<span class="round-pill">Vòng ' + stage + '-' + r + '</span>' +
+        streak +
+      '</div>' +
+      '<div class="hud-right">' +
+        (S.chests > 0 ? '<span class="hud-item chest-count" title="Hòm quà chờ mở">🎁 x' + S.chests + '</span>' : '') +
+        '<span class="hud-item gold-box">🪙 <b>' + S.gold + '</b></span>' +
+      '</div>';
   }
 
   function renderTraits() {
     const ts = LT.computeTraits(S);
     const defs = Object.assign({}, LT.FACTIONS, LT.CLASSES);
-    let html = '';
+    const rows = [];
     for (const key in ts.counts) {
       const def = defs[key];
       if (!def) continue;
+      const n = ts.counts[key];
       const act = ts.active[key];
-      html += '<span class="trait-chip' + (act ? ' active' : '') + '" title="' + esc(def.effect) + '">' +
-        esc(def.name) + ' ' + ts.counts[key] + (act ? '/Bậc ' + act.tier : '') + '</span>';
+      const nextBp = def.bp.find(b => b > n);
+      const cls = act ? ' active ' + (TIER_STYLE[act.tier] || '') : '';
+      const goal = nextBp ? ' <span class="trait-goal">' + n + '/' + nextBp + '</span>' : ' <span class="trait-goal">✓ ' + n + '</span>';
+      rows.push('<div class="trait-row' + cls + '" title="' + esc(def.effect) + '">' +
+        '<span class="trait-name">' + esc(def.name) + '</span>' + goal + '</div>');
     }
-    $('traitPanel').innerHTML = html || '<span class="trait-chip">Đặt quân lên sân để kích hoạt nguồn gốc & lớp</span>';
+    rows.sort((a, b) => (b.includes('active') ? 1 : 0) - (a.includes('active') ? 1 : 0));
+    $('traitPanel').innerHTML = '<h4>⚡ Nguồn gốc & Lớp</h4>' +
+      (rows.join('') || '<div class="hint">Đặt quân lên sân để kích hoạt hiệu ứng hiệu sách.</div>');
   }
 
   function unitChip(unit, team, selKey) {
     const def = LT.UNIT_MAP[unit.id];
     if (!def) return '';
     const items = (unit.items || []).map((itId, slot) =>
-      '<span data-act="unitItem" data-zone="' + selKey.zone + '" data-idx="' + selKey.idx + '" data-slot="' + slot + '">' +
+      '<span class="item-dot" data-act="unitItem" data-zone="' + selKey.zone + '" data-idx="' + selKey.idx + '" data-slot="' + slot + '" title="' +
+      esc(LT.ITEM_MAP[itId] ? LT.ITEM_MAP[itId].name : '?') + '">' +
       (LT.ITEM_MAP[itId] ? LT.ITEM_MAP[itId].icon : '?') + '</span>').join('');
-    const sinDot = def.sin ? '<span class="sin-dot" style="background:' + (SIN_COLORS[def.sin] || '#fff') + '" title="Tội: ' + def.sin + '"></span>' : '';
-    return '<div class="unit team' + team + '">' +
+    return '<div class="unit team' + team + '" style="--ccost:' + COST_COLORS[def.cost] + '">' +
       '<div class="ustar">' + '★'.repeat(unit.star) + '</div>' +
-      '<div class="uname">' + esc(def.name.split(' (')[0]) + '</div>' + sinDot +
+      '<div class="uport"><span class="uname">' + esc(def.name.split(' (')[0]) + '</span></div>' +
       '<div class="uitems">' + items + '</div></div>';
   }
 
   function fighterChip(f) {
     const hpPct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
     const shPct = f.shield > 0 ? Math.min(100 - hpPct, Math.round(f.shield / f.maxHp * 100)) : 0;
-    const sinDot = f.sin ? '<span class="sin-dot" style="background:' + (SIN_COLORS[f.sin] || '#fff') + '"></span>' : '';
+    const manaPct = (f.maxMana && f.maxMana < 9999) ? Math.min(100, Math.round(f.mana / f.maxMana * 100)) : 0;
     return '<div class="unit team' + f.team + (f.alive ? '' : ' dead') + '">' +
-      '<div class="uhpbar"><div class="uhpfill" style="width:' + hpPct + '%"></div></div>' +
-      (shPct > 0 ? '<div class="ushield" style="width:' + shPct + '%"></div>' : '') +
       '<div class="ustar">' + '★'.repeat(f.star) + '</div>' +
-      '<div class="uname">' + esc(f.name.split(' (')[0]) + '</div>' + sinDot + '</div>';
+      '<div class="uport"><span class="uname">' + esc(f.name.split(' (')[0]) + '</span></div>' +
+      '<div class="uhpwrap">' +
+      '<div class="uhpbar"><div class="uhpfill" style="width:' + hpPct + '%"></div>' +
+      (shPct > 0 ? '<div class="ushield" style="width:' + shPct + '%"></div>' : '') + '</div>' +
+      (manaPct > 0 ? '<div class="umanabar"><div class="umanafill" style="width:' + manaPct + '%"></div></div>' : '') +
+      '</div></div>';
   }
 
   function renderBoard() {
-    let html = '';
     const inCombat = S.phase === 'combat' && S.combat;
-    const enemyMap = {};
+    const enemyMap = {}, playerMap = {};
     if (inCombat) {
       for (const f of S.combat.fighters) {
-        if (f.team === 1) enemyMap[f.r * LT.BOARD_W + f.c] = f;
+        if (!f.alive && !S.combat.over) continue;
+        (f.team === 1 ? enemyMap : playerMap)[f.r * LT.BOARD_W + f.c] = f;
       }
     }
-    for (let row = 0; row < 4; row++) {
+    let html = '';
+    for (let row = 0; row < 8; row++) {
+      html += '<div class="brow' + (row % 2 ? ' odd' : '') + (row < 4 ? ' enemy-half' : ' player-half') + '">';
       for (let col = 0; col < LT.BOARD_W; col++) {
-        if (row < 2) {
-          const e = enemyMap[row * LT.BOARD_W + col];
-          if (inCombat && e) {
-            html += '<div class="cell enemy-zone">' + fighterChip(e) + '</div>';
-          } else {
-            html += '<div class="cell enemy-zone empty-hint"></div>';
-          }
+        const key = row * LT.BOARD_W + col;
+        if (row < 4) {
+          const e = inCombat ? enemyMap[key] : null;
+          html += '<div class="cell hex' + (e ? '' : ' enemy-zone') + '">' + (e ? fighterChip(e) : '') + '</div>';
           continue;
         }
-        const idx = (row - 2) * LT.BOARD_W + col;
+        const idx = (row - 4) * LT.BOARD_W + col;
         const unit = inCombat ? null : S.board[idx];
-        let f = null;
-        if (inCombat) {
-          f = S.combat.fighters.find(x => x.team === 0 && x.r === row && x.c === col);
-        }
+        const f = inCombat ? playerMap[key] : null;
         const selCls = (ui.sel && ui.sel.type === 'unit' && ui.sel.zone === 'board' && ui.sel.idx === idx) ? ' sel' : '';
         if (inCombat && f) {
-          html += '<div class="cell">' + fighterChip(f) + '</div>';
+          html += '<div class="cell hex">' + fighterChip(f) + '</div>';
         } else if (unit) {
-          html += '<div class="cell' + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '">' +
+          html += '<div class="cell hex' + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '">' +
             unitChip(unit, 0, { zone: 'board', idx }) + '</div>';
         } else {
           const hint = (ui.sel && (ui.sel.type === 'unit' || ui.sel.type === 'tray')) ? ' highlight' : '';
-          html += '<div class="cell' + hint + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '"></div>';
+          html += '<div class="cell hex' + hint + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '"></div>';
         }
       }
+      html += '</div>';
     }
     $('board').innerHTML = html;
   }
@@ -177,55 +196,73 @@
 
   function renderShop() {
     const odds = LT.shopOdds(S.level);
-    let html = '';
+    const need = xpNeed();
+    let cards = '';
     for (let i = 0; i < 5; i++) {
       const id = S.shop[i];
-      if (!id) { html += '<div class="shop-card empty">Đã mua</div>'; continue; }
+      if (!id) { cards += '<div class="shop-card empty">Đã mua</div>'; continue; }
       const def = LT.UNIT_MAP[id];
-      html += '<div class="shop-card" data-act="shop" data-slot="' + i + '" title="' + esc(def.skill.name + ': ' + def.skill.desc) + '">' +
-        '<span class="ccost">' + def.cost + '🪙</span>' +
-        '<div class="cname" style="color:' + COST_COLORS[def.cost] + '">' + esc(def.name) + '</div>' +
-        '<div class="ctraits">' + esc(def.sin) + ' · ' + def.traits.map(t => LT.FACTIONS[t].name.split(' ')[0]).join(', ') + ' · ' + def.classes.map(c => LT.CLASSES[c].name).join(', ') + '</div>' +
+      cards += '<div class="shop-card" style="--ccost:' + COST_COLORS[def.cost] + '" data-act="shop" data-slot="' + i + '" title="' + esc(def.skill.name + ': ' + def.skill.desc) + '">' +
+        '<div class="cname">' + esc(def.name.split(' (')[0]) + '</div>' +
+        '<div class="ctraits">' + esc(def.sin) + ' · ' + def.traits.map(t => esc(LT.FACTIONS[t].name.split(' ')[0])).join(', ') +
+        ' · ' + def.classes.map(c => esc(LT.CLASSES[c].name)).join(', ') + '</div>' +
         '<div class="cskill">🌟 ' + esc(def.skill.name) + '</div>' +
+        '<span class="ccost">' + def.cost + '🪙</span>' +
         '</div>';
     }
-    html += '<div class="shop-side">' +
-      '<span style="font-size:10px;color:var(--dim)">Tỷ lệLv' + S.level + ': ' + odds.join('/') + '</span>' +
+    $('shopBar').innerHTML =
+      '<div class="shop-level" title="Mua XP (' + LT.XP_COST + '🪙) để lên cấp — mỗi cấp +1 ô sân và tỉ lệ quân hiếm hơn">' +
+        '<b class="lv-num">' + S.level + '</b>' +
+        '<div class="lv-info"><b>Cấp ' + S.level + '</b>' +
+        (need ? '<div class="xpbar"><div class="xpfill" style="width:' + Math.min(100, Math.round(S.xp / need * 100)) + '%"></div></div><small>' + S.xp + '/' + need + ' XP</small>' : '<small>(TỐI ĐA)</small>') +
+        '</div></div>' +
+      '<div class="shop-cards">' + cards + '</div>' +
+      '<div class="shop-btns">' +
+        '<button data-act="reroll" title="Phím tắt: D — Làm mới cửa hàng (2🪙)"><span>⟳</span>Roll <small>' + LT.REROLL_COST + '🪙</small></button>' +
+        '<button data-act="xp" class="xpbtn" title="Phím tắt: F — Mua 4 XP (4🪙)"><span>⤴</span>' + (need ? 'XP <small>' + LT.XP_COST + '🪙</small>' : 'MAX') + '</button>' +
+        '<span class="odds" title="Tỉ lệ ra quân theo giá tại cấp hiện tại">Tỉ lệ Lv' + S.level + ': ' + odds.join('/') + '</span>' +
       '</div>';
-    $('shopBar').innerHTML = html;
   }
 
   function renderControls() {
     const inCombat = S.phase === 'combat';
+    const canFight = !inCombat && !S.over && LT.boardCount(S) > 0;
     $('controls').innerHTML =
-      '<button data-act="fight" class="primary" ' + (inCombat || S.over ? 'disabled' : '') + '>⚔ Giao Đấu</button>' +
-      '<button data-act="reroll" ' + (inCombat || S.over ? 'disabled' : '') + '>🔄 Roll (' + LT.REROLL_COST + '🪙)</button>' +
-      '<button data-act="xp" class="gold" ' + (inCombat || S.over ? 'disabled' : '') + '>⬆ Mua XP (' + LT.XP_COST + '🪙)</button>' +
-      '<button data-act="chest">🎁 Hòm Quà (' + S.chests + ')</button>' +
+      '<button data-act="fight" class="primary" ' + (canFight ? '' : 'disabled') +
+        ' title="' + (LT.boardCount(S) === 0 ? 'Cần đặt ít nhất 1 quân lên sân (đang còn trên băng ghế)!' : 'Bắt đầu giao tranh vòng này') + '">⚔ GIAO ĐẤU</button>' +
+      '<button data-act="chest"' + (inCombat || S.over ? ' disabled' : '') + '>🎁 Hòm Quà (' + S.chests + ')</button>' +
       '<button data-act="restart">↻ Chơi Lại</button>';
   }
 
   function renderSelected() {
     const el = $('selectedPanel');
     if (S.phase === 'combat') {
-      el.innerHTML = '<span class="hint">Đang giao tranh… xem kết quả khi trận kết thúc.</span>';
+      el.innerHTML = '<span class="hint">Đang giao tranh… kết quả sẽ hiện khi trận kết thúc.</span>';
       return;
     }
     if (!ui.sel) {
-      el.innerHTML = '<span class="hint">Bấm chọn quân / trang bị để thao tác. Bấm quân rồi bấm ô khác để di chuyển hoặc đổi chỗ.</span>';
+      el.innerHTML = '<span class="hint">Bấm chọn quân / trang bị để thao tác. Bấm quân rồi bấm ô khác để di chuyển. Phím tắt: <b>D</b> Roll · <b>F</b> XP · <b>W</b> Đặt lên sân · <b>E</b> Bán.</span>';
       return;
     }
     if (ui.sel.type === 'unit') {
       const unit = zoneGet(ui.sel.zone, ui.sel.idx);
       if (!unit) { ui.sel = null; renderSelected(); return; }
       const def = LT.UNIT_MAP[unit.id];
+      const st = LT.computeUnitStats(unit, LT.computeTraits(S), LT.collectMods(S.chosenCores));
       const itemPills = unit.items.map((itId, slot) =>
         '<span class="pill" data-act="unitItem" data-zone="' + ui.sel.zone + '" data-idx="' + ui.sel.idx + '" data-slot="' + slot + '">' +
         LT.ITEM_MAP[itId].icon + ' ' + esc(LT.ITEM_MAP[itId].name) + '</span>').join('');
-      el.innerHTML = '<b style="color:' + COST_COLORS[def.cost] + '">' + esc(def.name) + ' ' + '★'.repeat(unit.star) + '</b>' +
+      el.innerHTML = '<div class="sel-head"><b style="color:' + COST_COLORS[def.cost] + '">' + esc(def.name) + ' ' + '★'.repeat(unit.star) + '</b>' +
+        '<span class="sin-tag" style="background:' + (SIN_COLORS[def.sin] || '#fff') + '">' + esc(def.sin) + '</span></div>' +
+        '<div class="stat-grid">' +
+        '<span>❤ HP</span><b>' + st.hp + '</b><span>⚔ AD</span><b>' + st.ad + '</b>' +
+        '<span>🔮 AP</span><b>' + st.ap + '</b><span>⚡ TĐ</span><b>' + st.as.toFixed(2) + '</b>' +
+        '<span>🎯 Tầm</span><b>' + st.range + '</b><span>🛡 Giáp/KP</span><b>' + st.armor + '/' + st.mr + '</b>' +
+        '</div>' +
+        '<div class="cskill" title="' + esc(def.skill.desc) + '">🌟 ' + esc(def.skill.name) + ': ' + esc(def.skill.desc) + '</div>' +
         '<div class="row">' + (itemPills || '<span class="hint">Chưa có trang bị</span>') + '</div>' +
-        '<div class="row"><span class="hint">Bấm ô khác để di chuyển/đổi chỗ.</span>' +
-        '<button data-act="sell">💰 Bán</button><button data-act="deselect">✖ Bỏ chọn</button></div>';
+        '<div class="row"><button data-act="sell">💰 Bán (+' + sellRefund(unit) + '🪙)</button>' +
+        '<button data-act="deselect">✖ Bỏ chọn</button></div>';
       return;
     }
     if (ui.sel.type === 'tray') {
@@ -260,9 +297,9 @@
   }
 
   function renderTray() {
-    let html = '<h4>🧰 Kho Trang Bị <button data-act="toggleCombine" style="font-size:11px;padding:2px 8px;margin-left:6px">' +
-      (ui.combineMode ? '⚒ Chế độ ghép: BẬT' : '⚒ Chế độ ghép: TẮT') + '</button></h4><div class="tray-grid">';
-    if (!S.items.length) html += '<span style="color:var(--dim);font-size:12px">Chưa có trang bị. Mở hòm quà 🎁 hoặc thắng vòng quái để nhận!</span>';
+    let html = '<h4>🧰 Kho Trang Bị <button data-act="toggleCombine" class="mini">' +
+      (ui.combineMode ? '⚒ Ghép: BẬT' : '⚒ Ghép: TẮT') + '</button></h4><div class="tray-grid">';
+    if (!S.items.length) html += '<span class="hint">Chưa có trang bị. Mở hòm quà 🎁 để nhận!</span>';
     S.items.forEach((itId, idx) => {
       const it = LT.ITEM_MAP[itId];
       const isComp = !!LT.COMP_MAP[itId];
@@ -275,6 +312,11 @@
   }
 
   function renderLog() {
+    if (S.phase === 'combat' && S.combat && S.combat.events.length) {
+      const lines = S.combat.events.slice(-14).reverse();
+      $('logPanel').innerHTML = '<h4>⚔ Diễn Biến Trận</h4>' + lines.map(l => '<div>' + esc(l) + '</div>').join('');
+      return;
+    }
     const lines = S.log.slice(-12).reverse();
     $('logPanel').innerHTML = '<h4>📜 Nhật Ký</h4>' + lines.map(l => '<div>' + esc(l) + '</div>').join('');
   }
@@ -308,12 +350,12 @@
     const cards = pc.options.map((id, i) => {
       const c = LT.CORE_MAP[id];
       return '<div class="core-card" data-act="corePick" data-i="' + i + '">' +
-        '<div class="cname">' + esc(c.name) + '</div><div class="cdesc">' + esc(c.desc) + '</div></div>';
+        '<div class="core-icon">🔮</div><div class="cname">' + esc(c.name) + '</div><div class="cdesc">' + esc(c.desc) + '</div></div>';
     }).join('');
-    openModal('<h2>🔮 CHỌN LÕI EGO — Vòng ' + pc.round + '</h2>' +
-      '<div style="color:var(--dim);font-size:13px">Chọn 1 trong 3 Lõi để nhận sức mạnh cho phần còn lại của trận.</div>' +
+    openModal('<h2>🔮 CHỌN LÕI EGO</h2>' +
+      '<div class="modal-sub">Chọn 1 trong 3 Lõi để nhận sức mạnh cho phần còn lại của trận — như Augment của TFT.</div>' +
       '<div class="cards">' + cards + '</div>' +
-      '<button data-act="coreSkip">Bỏ qua</button>');
+      '<button data-act="coreSkip" class="ghost">Bỏ qua</button>');
   }
 
   function renderChestModal() {
@@ -326,28 +368,28 @@
           : '<div class="reward-icon">' + (LT.ITEM_MAP[rw.id] ? LT.ITEM_MAP[rw.id].icon : '📦') + '</div><div class="reward-name">' + esc(rw.name) + '</div>';
       openModal('<h2>🎁 HÒM QUÀ</h2>' + body +
         (S.chests > 0
-          ? '<div style="margin-top:12px"><button data-act="chestOpen" class="primary">Mở tiếp (' + S.chests + ' còn lại)</button> <button data-act="chestClose">Đóng</button></div>'
-          : '<div style="margin-top:12px"><button data-act="chestClose">Đóng</button></div>'));
+          ? '<div class="modal-actions"><button data-act="chestOpen" class="primary">Mở tiếp (' + S.chests + ' còn lại)</button> <button data-act="chestClose">Đóng</button></div>'
+          : '<div class="modal-actions"><button data-act="chestClose">Đóng</button></div>'));
       return;
     }
     openModal('<h2>🎁 HÒM QUÀ</h2><div class="reward-icon">🎁</div>' +
-      '<div style="color:var(--dim)">Bạn có ' + S.chests + ' hòm quà. Bấm để mở!</div>' +
-      '<div style="margin-top:12px"><button data-act="chestOpen" class="primary">📦 Mở Hòm</button> ' +
+      '<div class="modal-sub">Bạn có ' + S.chests + ' hòm quà. Bấm để mở!</div>' +
+      '<div class="modal-actions"><button data-act="chestOpen" class="primary">📦 Mở Hòm</button> ' +
       '<button data-act="chestClose">Đóng</button></div>');
   }
 
   function renderResultModal() {
     const res = S.lastResult;
     if (!res) { closeModal(); return; }
-    const title = res.win ? '🏆 CHIẾN THẮNG!' : res.draw ? '⚖ HÒA!' : '💢 THẤT BẠI';
+    const title = res.win ? '🏆 CHIẾN THẮNG!' : res.draw ? '⚖ HÒA!' : '💀 THẤT BẠI';
     openModal('<h2>' + title + '</h2>' +
-      (res.dmg ? '<div class="result-line" style="color:var(--red)">Mất ' + res.dmg + ' máu người chơi</div>' : '') +
+      (res.dmg ? '<div class="result-line dmg">Mất ' + res.dmg + ' máu người chơi</div>' : '') +
       '<div class="result-line">Thu nhập: +5 cơ bản' +
       (res.interest ? ' + ' + res.interest + ' lãi' : '') +
       (res.sBonus ? ' + ' + res.sBonus + ' chuỗi' : '') +
       (res.pveGold ? ' + ' + res.pveGold + ' quái' : '') +
-      ' = <b style="color:var(--gold)">+' + res.income + '🪙</b></div>' +
-      '<div style="margin-top:12px"><button data-act="continue" class="primary">Tiếp Tục ➜</button></div>');
+      ' = <b class="gold-text">+' + res.income + '🪙</b></div>' +
+      '<div class="modal-actions"><button data-act="continue" class="primary">Tiếp Tục ➜</button></div>');
   }
 
   function renderGameOverModal() {
@@ -355,7 +397,7 @@
     openModal('<h2>' + (S.victory ? '🎉 CHIẾN THẮNG TUYỆT ĐỐI!' : '☠️ BẠN ĐÃ GỤC NGÃ') + '</h2>' +
       '<div class="result-line">Sống sót đến vòng ' + stage + '-' + r + '</div>' +
       '<div class="result-line">Hòm đã mở: ' + S.openedChests + ' · Lõi đã chọn: ' + S.chosenCores.filter(c => c !== 'skip').length + '/3</div>' +
-      '<div style="margin-top:12px"><button data-act="restart" class="primary">↻ Chơi Lại</button></div>');
+      '<div class="modal-actions"><button data-act="restart" class="primary">↻ Chơi Lại</button></div>');
   }
 
   function startCombatFlow() {
@@ -425,6 +467,29 @@
     else if (act === 'deselect') { ui.sel = null; render(); }
     else if (act === 'toggleCombine') { ui.combineMode = !ui.combineMode; render(); toast(ui.combineMode ? '⚒ Chế độ ghép BẬT: chọn 2 mảnh để ghép' : 'Chế độ ghép TẮT', true); }
     else if (act === 'restart') start(Math.floor(Math.random() * 4294967295));
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.repeat) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'escape') { ui.sel = null; render(); return; }
+    if (S.over || S.pendingCore || S.phase === 'combat') return;
+    if (k === 'd') { if (!fail(LT.rerollShop(S))) render(); }
+    else if (k === 'f') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
+    else if (k === 'e') onSellClick();
+    else if (k === 'w') {
+      if (!ui.sel || ui.sel.type !== 'unit' || ui.sel.zone !== 'bench') { toast('Chọn 1 quân trên băng ghế rồi bấm W để đặt lên sân.'); return; }
+      for (let i = 0; i < S.board.length; i++) {
+        if (!S.board[i]) {
+          const res = LT.moveUnit(S, { zone: 'bench', idx: ui.sel.idx }, { zone: 'board', idx: i });
+          if (fail(res)) return;
+          ui.sel = null;
+          render();
+          return;
+        }
+      }
+      toast(LT.REASONS.board_full);
+    }
   });
 
   function onCellClick(zone, idx) {
