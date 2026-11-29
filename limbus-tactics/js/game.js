@@ -1083,7 +1083,7 @@
     UNITS, UNIT_MAP, COMPONENTS, COMP_MAP, COMBOS, ITEM_MAP, comboKey,
     CORES, CORE_MAP, REASONS,
     BOARD_W, PLAYER_ROWS, BENCH_SIZE, BOARD_SIZE, MAX_LEVEL, TOTAL_ROUNDS,
-    REROLL_COST, XP_COST,
+    REROLL_COST, XP_COST, XP_NEED,
     createGame, roundOf, roundKey, isPve, shopOdds,
     rollShop, rerollShop, buyXp, buyShopUnit, sellUnit, moveUnit,
     addItemToUnit, removeItemFromUnit, combineTray, combineOnUnit,
