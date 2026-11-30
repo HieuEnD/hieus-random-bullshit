@@ -560,8 +560,14 @@
       if (!S.combat || S.combat.over) {
         stopCombatLoop();
         setTimeout(() => {
+          const orbBefore = S.orbs.length;
           const fr = LT.finishRound(S);
           if (fail(fr)) { render(); return; }
+          if (S.orbs.length > orbBefore) {
+            const o = S.orbs[S.orbs.length - 1];
+            const t = LT.ORB_TYPES[o.type] || LT.ORB_TYPES.blue;
+            toast(t.icon + ' ' + t.name + ' rơi ra — nhấn vào quả cầu ở dưới để mở quà!', true);
+          }
           ui.forceResult = true;
           render();
         }, 900);
@@ -830,5 +836,32 @@
 
   initDrag();
 
-  start(Math.floor(Math.random() * 4294967295));
+  function showMenu() {
+    const el = $('menuRoot');
+    el.className = 'show';
+    el.innerHTML =
+      '<div class="menu-box">' +
+        '<div class="menu-art">⚔</div>' +
+        '<h1 class="menu-title">LIMBUS TACTICS</h1>' +
+        '<div class="menu-sub">Đấu Trường Tổng Hợp Sinh Tồn — TFT × Limbus Company</div>' +
+        '<button data-act="menuStart" class="primary menu-start">▶ VÀO TRẬN</button>' +
+        '<div class="menu-guide">' +
+          '<div><b>Mua quân</b> ở cửa hàng dưới, <b>kéo thả</b> lên sân hex</div>' +
+          '<div>3 quân giống nhau → ghép thành <b>★★</b>, 3 quân ★★ → <b>★★★</b></div>' +
+          '<div>Thắng vòng đánh quái để nhận <b>trang bị + quả cầu quà</b></div>' +
+          '<div>Phím: <b>D</b> Roll · <b>F</b> Mua XP · <b>W</b> Đặt quân · <b>E</b> Bán · <b>Tab</b> Thống kê</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-act="menuStart"]');
+    if (t) {
+      $('menuRoot').className = '';
+      $('menuRoot').innerHTML = '';
+      start(Math.floor(Math.random() * 4294967295));
+    }
+  });
+
+  showMenu();
 })();

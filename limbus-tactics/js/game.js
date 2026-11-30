@@ -248,7 +248,7 @@
   }
   function isPve(ri) {
     const { stage, r } = roundOf(ri);
-    return stage === 1 || (stage === 5 && r === 6);
+    return stage === 1 || r === 4;
   }
 
   function buildPool() {
@@ -1031,7 +1031,7 @@
       endCombat(cb);
       return cb;
     }
-    if (cb.t >= 45) {
+    if (cb.t >= 30) {
       cb.over = true;
       cb.winner = null;
       pushEvent(cb, '⌛ Hết giờ — hòa!');
@@ -1161,11 +1161,32 @@
   };
 
   function maybeDropOrb(state, win, pve) {
-    const { stage } = roundOf(state.roundIndex);
+    const { stage, r } = roundOf(state.roundIndex);
     let type = null;
     if (pve && win) {
-      type = stage >= 4 ? 'prismatic' : (stage >= 2 ? 'gold' : 'blue');
-    } else if (win && state.rng.next() < 0.4) type = 'blue';
+      if (stage === 1) {
+        if (r === 2 || r === 3) {
+          const comp = state.rng.pick(COMPONENTS);
+          state.items.push(comp.id);
+          log(state, '🎁 Quái rơi: ' + comp.name);
+        }
+        if (r === 4) {
+          const comp = state.rng.pick(COMPONENTS);
+          state.items.push(comp.id);
+          state.orbs.push({ id: 'orb' + state.orbs.length, type: 'blue' });
+          log(state, '🎁 Quái rơi: ' + comp.name + ' + ' + ORB_TYPES.blue.icon + ' Quả cầu!');
+        }
+        return;
+      }
+      const comp = state.rng.pick(COMPONENTS);
+      state.items.push(comp.id);
+      log(state, '👹 Quái rơi: ' + comp.name);
+      type = stage >= 5 ? 'prismatic' : (stage >= 3 ? 'gold' : 'blue');
+      state.orbs.push({ id: 'orb' + state.orbs.length, type });
+      log(state, 'ORB ' + ORB_TYPES[type].icon + ' ' + ORB_TYPES[type].name + ' rơi ra!');
+      return;
+    }
+    if (win && state.rng.next() < 0.45) type = 'blue';
     else if (!win && state.rng.next() < 0.15) type = 'blue';
     if (!type) return;
     state.orbs.push({ id: 'orb' + state.orbs.length, type });
