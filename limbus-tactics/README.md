@@ -39,8 +39,10 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 - **📣 Banner kết quả kiểu TFT**: hết trận hiện banner THẮNG/THẤT BẠI tự tắt sau ~2.6s, quay lại chuẩn bị ngay — không còn modal chặn phải bấm Tiếp Tục
 - **🤖 Địch PvP = board của bot trong lobby**: mỗi bot có board riêng, mua quân & ghép sao theo stage; mỗi vòng PvP đấu với board của 1 bot còn sống (giống đấu với người thật)
 - **Sát thương người chơi kiểu TFT**: base theo stage (2→15) + 1/2/3 damage theo sao mỗi quân địch còn sống
+- **👑 Hiệu ứng 3★ 5-cost**: quân 5 vàng lên 3 sao có vương miện 👑, aura vàng phát sáng, cast kèm chữ ✨ TUYỆT CHIÊU ✨ + rung sân đấu + buff mạnh (+35% sức kỹ năng, +15% chỉ số)
+- **🌐 Multiplayer thật**: server Node thuần không dependency (`node server/server.js`) — tạo phòng mã 4 ký tự, cả phòng chơi cùng seed, HP + board thật của bạn bè đồng bộ vào lobby và các vòng PvP (xem `server/README.md`)
 
-## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 74/74 PASS)
+## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 78/78 PASS)
 
 **Ghép trang bị**: ghép 2 mảnh trong kho / trên thân quân ✓ · chặn ghép trang bị đã hoàn thiện ✓ · chặn gắn mảnh thứ 4 ✓ · chặn ghép khi đang combat ✓ · chỉ số cộng đúng ✓
 
@@ -66,5 +68,7 @@ limbus-tactics/
 ├── css/style.css       # Giao diện
 ├── js/game.js          # Logic game thuần (chạy cả trong Node để test)
 ├── js/ui.js            # Tương tác & vẽ màn hình
+├── js/net.js           # Client multiplayer (WebSocket)
+├── server/server.js    # Backend multiplayer (Node thuần, 0 dependency)
 └── tests/run_tests.js  # Bộ test tự động
 ```
