@@ -127,7 +127,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ================= FIGHT BUTTONS (below top-right) ================= */
 #controls {
-  position: absolute; top: 62px; right: 12px;
+  position: absolute; top: 248px; right: 12px;
   display: flex; flex-direction: column; gap: 6px;
   z-index: 25;
 }
@@ -148,6 +148,51 @@ button { font-family: inherit; cursor: pointer; }
   color: #fff3d6;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
 }
+
+/* ================= LOBBY (8-player list, TFT top-right) ================= */
+#lobbyPanel {
+  position: absolute; top: 62px; right: 12px;
+  width: 178px;
+  display: flex; flex-direction: column; gap: 2px;
+  z-index: 24;
+}
+#lobbyPanel.hidden { display: none; }
+.lobby-row {
+  display: flex; align-items: center; gap: 6px;
+  height: 20px; padding: 0 7px;
+  background: linear-gradient(90deg, rgba(10, 20, 36, .88), rgba(10, 20, 36, .62));
+  border: 1px solid rgba(31, 53, 80, .55);
+  border-radius: 3px;
+  font-size: 11px;
+}
+.lobby-row .lname {
+  flex: 1;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lobby-row .lhp {
+  position: relative;
+  width: 64px; height: 7px;
+  background: #0d1a2a;
+  border: 1px solid #1f3550;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.lobby-row .lhpfill {
+  position: absolute; inset: 0;
+  width: 100%;
+  background: linear-gradient(90deg, #1f8f7a, #35e0c2);
+  transform-origin: left center;
+}
+.lobby-row .lhpnum { min-width: 26px; text-align: right; font-size: 10px; color: var(--text-dim); }
+.lobby-row.me { border-color: var(--gold); background: linear-gradient(90deg, rgba(70, 54, 20, .9), rgba(40, 30, 12, .7)); }
+.lobby-row.me .lname { color: var(--gold-hi); }
+.lobby-row.dead { opacity: .45; }
+.lobby-row.dead .lname { text-decoration: line-through; color: #6a7686; }
+.lobby-row.dead .lhpfill { background: #5a3038; }
+
+/* ================= FIGHT BUTTONS (below top-right) old position fix ================= */
 #controls button.primary:hover:not(:disabled) {
   background: linear-gradient(180deg, #a5813a, #6b5223);
   box-shadow: 0 0 16px rgba(240, 200, 110, .45);

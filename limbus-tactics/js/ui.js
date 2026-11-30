@@ -103,6 +103,7 @@
 
   function render() {
     renderHud();
+    renderLobby();
     renderTraits();
     renderBoard();
     renderBench();
@@ -140,13 +141,30 @@
       '<div class="hud-center">' +
         '<span class="round-pill">' + (LT.isPve(S.roundIndex) ? '🐉' : '⚔') + ' Vòng ' + stage + '-' + r + '</span>' +
         '<span class="timer-pill" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
-          (S.phase === 'combat' && S.combat ? Math.floor(S.combat.t) + 's' : PLAN_SECONDS + 's') + '</span>' +
+          (S.phase === 'combat' && S.combat
+            ? (S.combat.overtime ? 'OT ' + Math.floor(S.combat.t - 30) + 's' : Math.floor(S.combat.t) + 's')
+            : PLAN_SECONDS + 's') + '</span>' +
       '</div>' +
       '<div class="hud-right">' +
         (S.roundMods && S.roundMods.freeRolls > 0 ? '<span class="hud-item free-rolls" title="Roll miễn phí còn lại (kỳ ngộ Phúc Lành)">✨ Roll x' + S.roundMods.freeRolls + '</span>' : '') +
         '<span class="hud-item gold-box" title="Thu nhập vòng tới">🪙 <b>' + S.gold + '</b>' +
           '<span class="income-preview">(+' + incomePreview() + ')</span></span>' +
       '</div>';
+  }
+
+  function renderLobby() {
+    const el = $('lobbyPanel');
+    if (!el) return;
+    if (!S.players || !S.players.length) { el.className = 'hidden'; return; }
+    const rows = [{ name: 'BẠN', hp: S.hp, alive: !S.over, me: true }]
+      .concat(S.players.map(p => ({ name: p.name, hp: p.hp, alive: p.alive, me: false })))
+      .sort((a, b) => (b.alive - a.alive) || (b.hp - a.hp));
+    el.className = '';
+    el.innerHTML = rows.map(r =>
+      '<div class="lobby-row' + (r.me ? ' me' : '') + (!r.alive ? ' dead' : '') + '">' +
+      '<span class="lname">' + esc(r.name) + '</span>' +
+      '<div class="lhp"><div class="lhpfill" style="width:' + Math.max(0, r.hp) + '%"></div></div>' +
+      '<b class="lhpnum">' + r.hp + '</b></div>').join('');
   }
 
   function renderTraits() {
@@ -297,6 +315,7 @@
         '</div></div>' +
       '<div class="shop-cards">' + cards + '</div>' +
       '<div class="shop-btns">' +
+        '<button data-act="lockShop" title="Khóa cửa hàng — không tự làm mới qua vòng (như TFT)">' + (S.shopLocked ? '🔒 Đã khóa' : '🔓 Khóa') + '</button>' +
         '<button data-act="reroll" title="Phím tắt: D — Làm mới cửa hàng (2🪙)"><span>⟳</span>Roll <small>' + LT.REROLL_COST + '🪙</small></button>' +
         '<button data-act="xp" class="xpbtn" title="Phím tắt: F — Mua 4 XP (4🪙)"><span>⤴</span>' + (need ? 'XP <small>' + LT.XP_COST + '🪙</small>' : 'MAX') + '</button>' +
         '<span class="odds" title="Tỉ lệ ra quân theo giá tại cấp hiện tại">Tỉ lệ Lv' + S.level + ': ' + odds.join('/') + '</span>' +
@@ -531,6 +550,7 @@
     const nextKind = LT.isPve(S.roundIndex) ? '🐉 Đánh quái — sẽ nhả loot!' : '⚔ Đấu với đối thủ';
     openModal('<h2>' + title + '</h2>' +
       '<div class="enc-round">Chuẩn bị Vòng ' + nextRound + ' · ' + nextKind + '</div>' +
+      (S.players && S.players.length ? '<div class="result-line rank-line">Hạng hiện tại: <b>#' + (1 + S.players.filter(p => p.alive).length) + '/8</b></div>' : '') +
       (res.dmg ? '<div class="result-line dmg">Mất ' + res.dmg + ' máu người chơi</div>' : '') +
       '<div class="result-line">Thu nhập: +5 cơ bản' +
       (res.interest ? ' + ' + res.interest + ' lãi' : '') +
@@ -543,7 +563,7 @@
   function renderGameOverModal() {
     const { stage, r } = LT.roundOf(Math.min(S.roundIndex, LT.TOTAL_ROUNDS - 1));
     openModal('<h2>' + (S.victory ? '🎉 CHIẾN THẮNG TUYỆT ĐỐI!' : '☠️ BẠN ĐÃ GỤC NGÃ') + '</h2>' +
-      '<div class="result-line">Sống sót đến vòng ' + stage + '-' + r + '</div>' +
+      '<div class="result-line">Sống sót đến vòng ' + stage + '-' + r + ' — Hạng <b>#' + (S.placement || (1 + (S.players || []).filter(p => p.alive).length)) + '/8</b></div>' +
       '<div class="result-line">Hòm đã mở: ' + S.openedChests + ' · Lõi đã chọn: ' + S.chosenCores.filter(c => c !== 'skip').length + '/3</div>' +
       '<div class="modal-actions"><button data-act="restart" class="primary">↻ Chơi Lại</button></div>');
   }
@@ -613,6 +633,7 @@
     else if (act === 'tray') onTrayClick(+t.dataset.idx);
     else if (act === 'unitItem') onUnitItemClick(t.dataset.zone, +t.dataset.idx, +t.dataset.slot);
     else if (act === 'reroll') { if (!fail(LT.rerollShop(S))) render(); }
+    else if (act === 'lockShop') { const r = LT.toggleShopLock(S); if (!fail(r)) { render(); toast(r.locked ? '🔒 Đã khóa cửa hàng!' : '🔓 Đã mở khóa cửa hàng.', true); } }
     else if (act === 'xp') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
     else if (act === 'fight') startCombatFlow();
     else if (act === 'continue') { ui.forceResult = false; closeModal(); render(); }
@@ -790,11 +811,20 @@
       if (ev.preventDefault) ev.preventDefault();
       if (!S || S.phase !== 'planning' || S.over || S.pendingCore || S.pendingEncounter || S.pendingCarousel) return;
       const t = ev.target.closest('[data-act="cell"]');
-      if (!t) return;
-      const zone = t.dataset.zone, idx = +t.dataset.idx;
-      if (!zoneGet(zone, idx)) return;
-      const def = LT.UNIT_MAP[zoneGet(zone, idx).id];
-      ui.drag = { from: { zone, idx }, startX: ev.clientX, startY: ev.clientY, moved: false, target: null, name: def ? def.name.split(' (')[0] : '?' };
+      if (t) {
+        const zone = t.dataset.zone, idx = +t.dataset.idx;
+        if (!zoneGet(zone, idx)) return;
+        const def = LT.UNIT_MAP[zoneGet(zone, idx).id];
+        ui.drag = { from: { zone, idx }, startX: ev.clientX, startY: ev.clientY, moved: false, target: null, name: def ? def.name.split(' (')[0] : '?' };
+        return;
+      }
+      const tr = ev.target.closest('[data-act="tray"]');
+      if (tr) {
+        const ti = +tr.dataset.idx;
+        const it = LT.ITEM_MAP[S.items[ti]];
+        if (!it) return;
+        ui.drag = { from: { tray: ti }, startX: ev.clientX, startY: ev.clientY, moved: false, target: null, name: it.icon + ' ' + it.name };
+      }
     });
     document.addEventListener('pointermove', (ev) => {
       if (!ui.drag) return;
@@ -819,6 +849,16 @@
       if (!d.moved) return;
       ui.dragSuppressClick = true;
       setTimeout(() => { ui.dragSuppressClick = false; }, 0);
+      if (d.from.tray !== undefined) {
+        if (d.target && !d.target.sell) {
+          const r = LT.addItemToUnit(S, d.from.tray, d.target.zone, d.target.idx);
+          if (!fail(r)) { toast('🎒 Đã gắn trang bị!', true); render(); return; }
+          render();
+          return;
+        }
+        toast('Kéo trang bị vào 1 quân để gắn!');
+        return;
+      }
       if (d.target && d.target.sell) {
         const unit = zoneGet(d.from.zone, d.from.idx);
         const res = LT.sellUnit(S, d.from.zone, d.from.idx);

@@ -280,7 +280,10 @@
       chests: 0,
       openedChests: 0,
       shop: new Array(5).fill(null),
+      shopLocked: false,
       pool: buildPool(),
+      players: [],
+      placement: null,
       streak: { type: 'none', count: 0 },
       chosenCores: [],
       pendingCore: null,
@@ -294,6 +297,13 @@
       log: []
     };
     rollShop(state);
+    const botNames = ['Jun', 'Vương', 'Khôi', 'Lam', 'Trâm', 'Duy', 'Thiện'];
+    const shuffled = botNames.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(state.rng.next() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    state.players = shuffled.map(n => ({ name: n, hp: 100, alive: true }));
     const freeDef = state.rng.pick(UNITS.filter(u => u.cost === 1));
     state.bench[0] = { uid: nextUid(), id: freeDef.id, star: 1, items: [] };
     log(state, '\ud83c\udf81 Qu\u00e2n mi\u1ec5n ph\u00ed kh\u1edfi \u0111\u1ea7u: ' + freeDef.name);
@@ -896,6 +906,7 @@
   function dealDamage(cb, attacker, target, amount) {
     if (!target.alive) return;
     let dmg = Math.max(0, amount);
+    if (cb.dmgAmp) dmg *= cb.dmgAmp;
     if (cb.stats) {
       const from = attacker ? attacker.team : 1;
       cb.stats[from].dealt += Math.round(dmg);
@@ -1032,10 +1043,17 @@
       return cb;
     }
     if (cb.t >= 30) {
-      cb.over = true;
-      cb.winner = null;
-      pushEvent(cb, '⌛ Hết giờ — hòa!');
-      return cb;
+      if (!cb.overtime) {
+        cb.overtime = true;
+        pushEvent(cb, '⏱ HIỆP PHỤ — sát thương tăng dần!');
+      }
+      cb.dmgAmp = 1 + (cb.t - 30) * 0.12;
+      if (cb.t >= 45) {
+        cb.over = true;
+        cb.winner = null;
+        pushEvent(cb, '⏱ Hết hiệp phụ — hòa!');
+        return cb;
+      }
     }
     for (const f of cb.fighters.slice()) {
       if (!f.alive) continue;
@@ -1078,6 +1096,38 @@
     if (cb.winner === 0) pushEvent(cb, '🏆 Đội của bạn thắng!');
     else if (cb.winner === 1) pushEvent(cb, '💢 Đội địch thắng!');
     else pushEvent(cb, '⌛ Hòa!');
+  }
+
+  function simulateLobby(state, playerWon, stage) {
+    let eliminated = false;
+    for (const p of state.players) {
+      if (!p.alive) continue;
+      const lost = state.rng.next() < 0.5;
+      if (lost) {
+        const dmg = 3 + stage + Math.floor(state.rng.next() * 8) + (playerWon ? 0 : 2);
+        p.hp = Math.max(0, p.hp - dmg);
+        if (p.hp <= 0) { p.alive = false; eliminated = true; log(state, '💀 ' + p.name + ' đã bị loại!'); }
+      } else {
+        p.hp = Math.min(100, p.hp + 2);
+      }
+    }
+    const aliveBots = state.players.filter(p => p.alive).length;
+    if (aliveBots === 0 && !state.over) {
+      state.over = true;
+      state.victory = true;
+      state.phase = 'over';
+      state.placement = 1;
+      log(state, '🎉 Bạn là người sống sót cuối cùng — CHIẾN THẮNG #1/8!');
+    } else if (aliveBots === 1 && !state.over) {
+      log(state, '⚔ Chỉ còn 2 người! Sống sót để là nhà vô địch!');
+    }
+  }
+
+  function toggleShopLock(state) {
+    if (state.over) return { ok: false, reason: 'game_over' };
+    if (state.phase !== 'planning') return { ok: false, reason: 'during_combat' };
+    state.shopLocked = !state.shopLocked;
+    return { ok: true, locked: state.shopLocked };
   }
 
   function streakBonus(count) {
@@ -1135,7 +1185,8 @@
       state.over = true;
       state.victory = false;
       state.phase = 'over';
-      log(state, '☠️ Bạn đã bị loại!');
+      state.placement = 1 + state.players.filter(p => p.alive).length;
+      log(state, '☠️ Bạn đã bị loại! Hạng: #' + state.placement + '/8');
       return { ok: true, over: true, victory: false };
     }
     state.roundIndex++;
@@ -1147,6 +1198,8 @@
       return { ok: true, over: true, victory: true };
     }
     state.phase = 'planning';
+    if (!state.shopLocked) rollShop(state);
+    simulateLobby(state, win, stage);
     maybeStartCoreDraft(state);
     maybeEncounter(state);
     maybeCarousel(state);
@@ -1358,6 +1411,6 @@
     openChest, selectCore, skipCore, openOrb, ackEncounter, ORB_TYPES, ENCOUNTERS, pickCarousel,
     computeTraits, computeUnitStats, collectMods,
     startCombat, stepCombat, finishRound,
-    benchCount, boardCount, allInstances, streakBonus, playerDamage
+    benchCount, boardCount, allInstances, streakBonus, playerDamage, toggleShopLock
   };
 });

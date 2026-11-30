@@ -32,6 +32,10 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 - **Thống kê trận** (bấm **Tab**): dame gây ra/nhận, máu hồi, giáp/khiên đã buff của cả 2 đội
 - **Chọn Lõi EGO kiểu Augment**: 3 lõi random với độ hiếm Bạc/Vàng/Cầu Vồng
 - **11 tộc hệ**: LCB, K Corp, W Corp, Dieci, Blade Lineage, Shi Hiệp Hội + Zwei Hiệp Hội, Cinq Hiệp Hội, Oufi Hiệp Hội, The Ring, Wuthering Heights
+- **🔒 Khóa cửa hàng**: bấm nút 🔒/🔓 để giữ shop qua vòng (giống TFT) — không khóa thì tự động roll shop mỗi vòng
+- **⏱ Hiệp phụ**: giao tranh kéo quá 30s thì vào hiệp phụ, sát thương tăng dần (+12%/s), hết 45s không ai chết thì hòa
+- **🏆 Lobby 8 người**: danh sách HP góc phải (BẠN + 7 bot), bot dần dần bị loại theo từng vòng, hiển thị hạng đạt được khi thua (#2→#8), sống sót cuối = Vô địch #1
+- **🏹 Kéo trang bị**: kéo mảnh trang bị từ khay dưới lên thả trực tiếp vào quân để gắn (giống TFT)
 
 ## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 73/73 PASS)
 

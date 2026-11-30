@@ -186,18 +186,16 @@ console.log('=== D. LỖI KINH ĐIỂN TFT ===');
     LT.allInstances(S3).some(x => x.unit.id === 'yisang_1' && x.unit.star === 2));
 
   const S4 = pastIntro(fresh());
+  S4.bench = S4.bench.map(u => (u && u.id === 'sinclair_1') ? null : u);
+  S4.board = S4.board.map(u => (u && u.id === 'sinclair_1') ? null : u);
   S4.shop[0] = 'sinclair_1';
-  let bought2 = null;
-  for (let i = 0; i < 3; i++) {
-    S4.shop[0] = 'sinclair_1';
-    const rb = LT.buyShopUnit(S4, 0);
-    if (rb.ok) bought2 = rb.unit;
-  }
-  t('D7 mua đủ 3 bản sao tự ghép 2★', bought2 && bought2.star === 2);
-  S4.shop[0] = 'sinclair_1';
+  for (let i = 0; i < 3; i++) { S4.shop[0] = 'sinclair_1'; LT.buyShopUnit(S4, 0); }
+  const twos = LT.allInstances(S4).filter(x => x.unit.id === 'sinclair_1' && x.unit.star === 2);
+  const leftovers = LT.allInstances(S4).filter(x => x.unit.id === 'sinclair_1' && x.unit.star === 1);
+  t('D7 mua đủ 3 bản sao tự ghép 2★', twos.length === 1 && leftovers.length === 0);
   for (let i = 0; i < 6; i++) { S4.shop[0] = 'sinclair_1'; LT.buyShopUnit(S4, 0); }
-  const threes = LT.allInstances(S4).filter(x => x.unit.id === 'sinclair_1' && x.unit.star === 3);
-  t('D8 mua đủ 9 bản sao tự ghép 3★ (cascade)', threes.length === 1);
+  const threes = LT.allInstances(S4).filter(x => x.unit.id === 'sinclair_1');
+  t('D8 mua đủ 9 bản sao tự ghép 3★ (cascade)', threes.length === 1 && threes[0].unit.star === 3);
 
   const S5 = fresh();
   const bi5 = placeOnBench(S5, 'yisang_1', 1, ['c_blade', 'c_tome']);
