@@ -73,6 +73,16 @@ limbus-tactics/
 └── tests/run_tests.js  # Bộ test tự động
 ```
 
+## ⏱️ Thời gian & giao diện chuẩn TFT
+
+- **Đếm ngược 30s** khi chuẩn bị → hết giờ tự giao đấu; **trong giao tranh đếm ngược 30s → 0** rồi mới sang **HIỆP PHỤ** (tăng dần, viền vàng pulse).
+- **Ẩn cửa hàng khi giao tranh** và **khi đang chọn Lõi EGO** (như TFT) — băng ghế & kho trang bị vẫn dùng được.
+- **Kỳ ngộ** hiện trước vòng (modal chặn) + huy hiệu ở HUD cho biết hiệu ứng đang áp dụng trong vòng.
+- **Cửa hàng vòng 1-2** mở với tỉ lệ theo cấp hiện tại; vòng 1-1 đánh quái không mua được.
+- **Quả cầu quà**: thắng quái từ 1-2 rơi linh kiện + Cầu Xanh; PvE cấp 2+ rơi 2 linh kiện + cầu theo cấp.
+- **Fix quái biến mất**: 2 quân cùng ô giờ hiển thị cả hai (không ghi đè chip).
+- **Cache-busting** `?v=7` cho js — GitHub Pages luôn nhận bản mới.
+
 ## ⚔️ Toán chiến đấu chuẩn TFT
 
 - **Sát thương**: vật lý `AD × 100/(100+Giáp)`, phép `AP × 100/(100+Kháng Phép)`; khuếch đại sát thương (dmgAmp) nhân trước, giảm sát thương nhận vào (drPct) nhân sau.
