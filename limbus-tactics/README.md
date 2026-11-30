@@ -10,10 +10,10 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
    ```
 2. **Giai đoạn Chuẩn Bị**: mua quân ở cửa hàng (20 Sinners & nhân vật Limbus), đặt lên **sân hex 4 hàng × 7 ô (28 ô) như TFT** (số quân tối đa = cấp độ). Phím tắt như TFT: **D** Roll · **F** Mua XP · **W** Đặt quân chọn lên sân · **E** Bán quân · **Esc** Bỏ chọn.
 3. Mua **3 bản sao cùng quân → tự ghép 2★**, đủ 9 bản → 3★.
-4. **Trang bị**: mở 🎁 Hòm Quà để nhận mảnh. Bật "Chế độ ghép" rồi chọn 2 mảnh → ghép thành trang bị hoàn thiện (36 công thức). Bấm mảnh → bấm quân để gắn (tối đa 3/quân).
+4. **Trang bị**: mở 🎁 Hòm Quà để nhận mảnh. Bật "Chế độ ghép" rồi chọn 2 mảnh → ghép thành trang bị hoàn thiện (45 công thức TFT: Vô Cực Kiếm, Huyết Kiếm, Nỏ Guinsoo, Blue Buff, Morellonomicon, Vuốt Rồng…). Bấm mảnh → bấm quân để gắn (tối đa 3/quân).
 5. **Lõi EGO**: ở vòng 1-4, 3-1, 5-1 chọn 1 trong 3 Lõi nâng cấp cho cả trận (10 loại).
 6. **Combat**: tự động. Có cơ chế **CLASH** của Limbus — 2 quân chạm trán nhau sẽ "so tài", bên mạnh hơn (cộng khắc chế 7 Tội: Thịnh Nộ → Dục Vọng → Lười Biếng → Tham Ăn → U Sầu → Kiêu Ngạo → Đố Kỵ → Thịnh Nộ) giành ưu thế.
-7. **Nguồn gốc & Lớp**: 11 tộc hệ + Đấu Sĩ/Xạ Thủ/Hỗ Trợ — đủ số lượng kích hoạt bậc hiệu ứng.
+7. **Nguồn gốc & Vai trò**: 11 tộc hệ + 5 vai trò class (Thuật Sư · Xạ Thủ · Đấu Sĩ · Đỡ Đòn Phép · Đỡ Đòn Vật Lý) — đủ số lượng kích hoạt bậc hiệu ứng, bậc 4 có hiệu ứng đặc biệt (Song Triệu / Đa xạ / Cộng dồn Tốc Đánh).
 8. **Kỳ ngộ**: trước vòng 2-2, 3-3, 4-2, 5-3 xuất hiện Kỳ Ngộ ngẫu nhiên (6 loại: kho báu, giấc mơ XP, sương mù, quái điên loạn, kẻ lang thang, phúc lành Roll miễn phí).
 9. **Quả cầu quà**: thắng PvE/PvP có thể rơi quả cầu (🔵 Xanh / 🟡 Vàng / 🌈 Cầu Vồng) — mở ra vàng, mảnh trang bị, trang bị hoàn thiện, quân, Xẻng Vàng, Chảo Sắt.
 10. **Sảnh + Chảo**: thêm 15 công thức mới (Xẻng Vàng + Chảo Sắt → **Xẻng Chảo Vàng** huyền thoại) — đủ 36/36 công thức ghép, không thể bị lỗi ghép thất bại.
@@ -40,9 +40,9 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 - **🤖 Địch PvP = board của bot trong lobby**: mỗi bot có board riêng, mua quân & ghép sao theo stage; mỗi vòng PvP đấu với board của 1 bot còn sống (giống đấu với người thật)
 - **Sát thương người chơi kiểu TFT**: base theo stage (2→15) + 1/2/3 damage theo sao mỗi quân địch còn sống
 - **👑 Hiệu ứng 3★ 5-cost**: quân 5 vàng lên 3 sao có vương miện 👑, aura vàng phát sáng, cast kèm chữ ✨ TUYỆT CHIÊU ✨ + rung sân đấu + buff mạnh (+35% sức kỹ năng, +15% chỉ số)
-- **🌐 Multiplayer thật**: server Node thuần không dependency (`node server/server.js`) — tạo phòng mã 4 ký tự, cả phòng chơi cùng seed, HP + board thật của bạn bè đồng bộ vào lobby và các vòng PvP (xem `server/README.md`)
+- **🌐 Multiplayer thật**: server Node thuần không dependency (`node server/server.js`) — tạo phòng mã 4 ký tự, cả phòng chơi cùng seed, HP + board thật của bạn bè đòng bộ vào lobby và các vòng PvP (xem `server/README.md`)
 
-## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 78/78 PASS)
+## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 94/94 PASS)
 
 **Ghép trang bị**: ghép 2 mảnh trong kho / trên thân quân ✓ · chặn ghép trang bị đã hoàn thiện ✓ · chặn gắn mảnh thứ 4 ✓ · chặn ghép khi đang combat ✓ · chỉ số cộng đúng ✓
 
@@ -72,3 +72,11 @@ limbus-tactics/
 ├── server/server.js    # Backend multiplayer (Node thuần, 0 dependency)
 └── tests/run_tests.js  # Bộ test tự động
 ```
+
+## ⚔️ Toán chiến đấu chuẩn TFT
+
+- **Sát thương**: vật lý `AD × 100/(100+Giáp)`, phép `AP × 100/(100+Kháng Phép)`; khuếch đại sát thương (dmgAmp) nhân trước, giảm sát thương nhận vào (drPct) nhân sau.
+- **Chí mạng**: sát thương × (1 + critDmg), mặc định +30%.
+- **Mana**: không tự hồi theo thời gian (chuẩn TFT) — tăng +10/đòn đòn khi đánh thường, +20 khi hạ gục, và nhận mana theo lượng sát thương gây ra lên mình.
+- **Trang bị hệ TFT**: 9 linh kiện (Kiếm B.F, Cung Tơ, Ná Hủy Diệt, Nước Mắt, Giáp Xích, Kháng Phép, Đai Lưng, Xẻng Vàng, Chảo Sắt) — PvE thắng luôn rơi linh kiện.
+- **Hiệu ứng trang bị**: Guinsoo (+4% TĐ/đòn), Statikk (sét chuỗi mỗi 3 đòn), Runaan (đánh xạ thêm), Blue Buff (hoàn 30 mana), Archangel (+AP theo thời gian), Morello (thiêu đốt), Sunfire (sương thiêu), Bramble (phản thương), Dragon's Claw (-ST nhận), Titan (cộng dồn giáp/KP), Shojin (+12 mana/đòn đòn), Giant Slayer (+12% ST về quân máu to), Sterak (khiên theo % HP), Ionic (xuyên kháng phép), Rabadon (+30% AP).

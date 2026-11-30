@@ -397,7 +397,36 @@
     if (st.hp) parts.push('+' + st.hp + ' HP');
     if (st.armor) parts.push('+' + st.armor + ' Giáp');
     if (st.mr) parts.push('+' + st.mr + ' KP');
+    if (st.manaStart) parts.push('+' + st.manaStart + ' mana đầu trận');
+    const p = passiveText(it.passive || {});
+    if (p) parts.push(p);
     return parts.join(', ') || '—';
+  }
+
+  function passiveText(p) {
+    if (!p) return '';
+    const parts = [];
+    if (p.lifesteal) parts.push('hút ' + Math.round(p.lifesteal * 100) + '%');
+    if (p.regen) parts.push('+' + p.regen + ' HP/giây');
+    if (p.thorns) parts.push('phản ' + Math.round(p.thorns * 100) + '% ST');
+    if (p.manaOnHit) parts.push('+' + p.manaOnHit + ' mana/đòn');
+    if (p.manaStart) parts.push('+' + p.manaStart + ' mana đầu trận');
+    if (p.crit) parts.push('+' + Math.round(p.crit * 100) + '% Chí Mạng');
+    if (p.critDmg) parts.push('+' + Math.round(p.critDmg * 100) + '% ST Chí Mạng');
+    if (p.dmgAmp) parts.push('+' + Math.round(p.dmgAmp * 100) + '% Sát Thương');
+    if (p.drPct) parts.push('-' + Math.round(p.drPct * 100) + '% ST nhận vào');
+    if (p.apAmp) parts.push('+' + Math.round(p.apAmp * 100) + '% AP');
+    if (p.shieldStart) parts.push('khiên đầu trận ' + p.shieldStart);
+    if (p.shieldStartPct) parts.push('khiên đầu trận ' + Math.round(p.shieldStartPct * 100) + '% HP');
+    const FXNAMES = {
+      guinsoo: 'Cộng dồn Tốc Đánh', shiv: 'Sét lan chuỗi', runaan: 'Đa xạ',
+      blueBuff: 'Hoàn 30 mana sau khi cast', archangel: '+AP theo thời gian',
+      burnOnSkill: 'Thiêu đốt khi cast', burnAura: 'Sương thiêu lan',
+      giantSlayer: 'Diệt Khổng Lồ (+12% ST)', titan: 'Vảy Titan (+giáp/KP)',
+      doubleCast: 'Song Triệu', ionic: 'Xuyên Kháng Phép'
+    };
+    for (const k in FXNAMES) if (p[k]) parts.push(FXNAMES[k]);
+    return parts.join(', ');
   }
 
   function renderTray() {

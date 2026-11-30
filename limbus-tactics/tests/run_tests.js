@@ -494,6 +494,89 @@ console.log('\n=== H. HIỆU ỨNG 3★ 5-COST + MANA CUỐI TRẬN ===');
   t('H4 damage người chơi: 1 quân 2★ ở stage 2 = base 2 + 2 = 4', d2 === 4);
 }
 
+console.log('\n=== I. TOÁN CHIẾN ĐẤU TFT + TRANG BỊ + 5 VAI TRÒ ===');
+
+t('I1 đủ 9 linh kiện trang bị (có Nước Mắt)', LT.COMPONENTS.length === 9 && !!LT.COMP_MAP['c_tear']);
+t('I2 đủ 45 công thức ghép trang bị', Object.keys(LT.COMBOS).length === 45);
+t('I3 công thức cũ c_blade+c_tome và c_bow+c_vial vẫn ghép được', !!LT.COMBOS['c_blade+c_tome'] && !!LT.COMBOS['c_bow+c_vial']);
+const NEED_CLS = ['ThuatSu', 'XaThu', 'DauSi', 'TankMR', 'TankAD'];
+t('I4 5 vai trò class tồn tại, bỏ Hỗ Trợ', NEED_CLS.every(c => LT.CLASSES[c]) && !LT.CLASSES.HoTro);
+t('I5 mọi quân đều có class hợp lệ', LT.UNITS.every(u => u.classes.length && u.classes.every(c => LT.CLASSES[c])));
+{
+  const cov = {};
+  for (const u of LT.UNITS) for (const c of u.classes) cov[c] = (cov[c] || 0) + 1;
+  t('I6 mỗi vai trò có ít nhất 2 quân', NEED_CLS.every(c => (cov[c] || 0) >= 2));
+}
+{
+  const cb = { t: 0, fighters: [], events: [], floats: [], winner: null, over: false, rng: new LT.RNG(7), kills: [0, 0],
+    stats: { 0: { dealt: 0, taken: 0, healed: 0, buffed: 0 }, 1: { dealt: 0, taken: 0, healed: 0, buffed: 0 } } };
+  function mk(team) {
+    return { uid: team === 0 ? 'A' : 'B', name: team === 0 ? 'A' : 'B', team, alive: true,
+      hp: 1000, maxHp: 1000, shield: 0, ad: 100, ap: 0, as: 0.6, range: 1, armor: 20, mr: 20,
+      mana: 0, maxMana: 60, lifesteal: 0, crit: 0, critDmg: 0.3, skillPow: 1, sin: null,
+      clashBonus: 0, regen: 0, skill: null, buffed: false, dmgAmp: 0, drPct: 0, apAmp: 0,
+      manaOnHit: 0, thorns: 0, fx: null, atkCount: 0, burnUntil: 0, auraCd: 0, swingT: -9 };
+  }
+  const A = mk(0), B = mk(1);
+  LT.dealDamage(cb, A, B, 100, {});
+  t('I7 sát thương thuần: 100 → trừ đúng 100 HP', B.hp === 900);
+  t('I8 nhận sát thương được mana: 100 dmg → +8 mana (cap 42.5% maxMana)', B.mana === 8);
+  A.dmgAmp = 0.5;
+  LT.dealDamage(cb, A, B, 100, {});
+  t('I9 khuếch đại sát thương +50%: 100 → 150', B.hp === 900 - 150);
+  B.drPct = 0.3;
+  LT.dealDamage(cb, A, B, 100, {});
+  t('I10 giảm sát thương 30%: 150 → 105', B.hp === 900 - 150 - 105);
+  A.dmgAmp = 0; B.drPct = 0; B.thorns = 0.3;
+  const aHp = A.hp;
+  LT.dealDamage(cb, A, B, 100, { isAttack: true });
+  t('I11 áo giáp gai phản 30% ST (qua kháng phép): magic(30, 20) = 25', A.hp === aHp - 25);
+}
+{
+  const SH = LT.createGame(41);
+  SH.board[0] = { uid: 'bb', id: 'faust_2', star: 1, items: [LT.COMBOS['c_tear+c_tear'].id] };
+  LT.startCombat(SH);
+  const ff = SH.combat.fighters.find(x => x.team === 0);
+  ff.mana = ff.maxMana;
+  LT.stepCombat(SH, 0.1);
+  t('I12 Blue Buff: sau cast còn lại 30 mana', ff.mana === 30);
+}
+{
+  const cb2 = { t: 0, fighters: [], events: [], floats: [], winner: null, over: false, rng: new LT.RNG(9), kills: [0, 0],
+    stats: { 0: { dealt: 0, taken: 0, healed: 0, buffed: 0 }, 1: { dealt: 0, taken: 0, healed: 0, buffed: 0 } } };
+  const A = { uid: 'G', name: 'G', team: 0, alive: true, hp: 5000, maxHp: 5000, shield: 0, ad: 50, ap: 0, as: 0.6,
+    range: 1, armor: 20, mr: 20, mana: 0, maxMana: 9999, lifesteal: 0, crit: 0, critDmg: 0.3, skillPow: 1,
+    sin: null, clashBonus: 0, regen: 0, skill: null, buffed: false, dmgAmp: 0, drPct: 0, apAmp: 0,
+    manaOnHit: 0, thorns: 0, fx: { guinsoo: true }, atkCount: 0, burnUntil: 0, auraCd: 0, swingT: -9,
+    lastAttackTarget: null, lastAttackTime: -9 };
+  const B = { uid: 'H', name: 'H', team: 1, alive: true, hp: 5000, maxHp: 5000, shield: 0, ad: 50, ap: 0, as: 0.6,
+    range: 1, armor: 20, mr: 20, mana: 0, maxMana: 9999, lifesteal: 0, crit: 0, critDmg: 0.3, skillPow: 1,
+    sin: null, clashBonus: 0, regen: 0, skill: null, buffed: false, dmgAmp: 0, drPct: 0, apAmp: 0,
+    manaOnHit: 0, thorns: 0, fx: null, atkCount: 0, burnUntil: 0, auraCd: 0, swingT: -9,
+    lastAttackTarget: null, lastAttackTime: -9 };
+  cb2.fighters = [A, B];
+  LT.attack(cb2, A, B);
+  t('I13 Nỏ Guinsoo: +4% Tốc Đánh mỗi đòn (0.6 → 0.64)', Math.abs(A.as - 0.64) < 1e-9);
+}
+{
+  const SH9 = LT.createGame(99);
+  nextRoundTo(SH9, '2-7');
+  SH9.board[0] = { uid: 'z', id: 'yisang_1', star: 1, items: [] };
+  LT.startCombat(SH9);
+  let guard9 = 0;
+  while (SH9.combat && !SH9.combat.over && guard9++ < 400) LT.stepCombat(SH9, 0.25);
+  if (SH9.combat.winner !== 0) SH9.combat.winner = 0;
+  const itemsBefore = SH9.items.length;
+  LT.finishRound(SH9);
+  t('I14 PvE vòng 2-7 thắng: rơi linh kiện trang bị vào kho', SH9.items.length > itemsBefore);
+}
+{
+  const stats5 = LT.computeUnitStats({ id: 'faust_2', star: 1, items: [] }, { active: { ThuatSu: { count: 4, tier: 2 } } }, null);
+  t('I15 Thuật Sư 4: skillPow 1.45 + Song Triệu', stats5.skillPow === 1.45 && stats5.fx && stats5.fx.doubleCast);
+  const statsT = LT.computeUnitStats({ id: 'meursault_3', star: 1, items: [] }, { active: { TankAD: { count: 2, tier: 1 } } }, null);
+  t('I16 Đỡ Đòn Vật Lý 2: +30 Giáp + khiên 150', statsT.armor === 50 && statsT.shieldStart === 150);
+}
+
 console.log('\n==============================');
 console.log('KẾT QUẢ: ' + pass + ' PASS, ' + fail + ' FAIL');
 if (failures.length) {

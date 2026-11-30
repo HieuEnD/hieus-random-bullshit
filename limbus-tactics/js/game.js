@@ -51,10 +51,13 @@
     Wuthering: { name: 'Wuthering Heights', bp: [2, 3], effect: 'Quân Wuthering +18/35 AD & +100 HP' }
   };
   const CLASSES = {
-    DauSi: { name: 'Đấu Sĩ', bp: [2, 4], effect: 'Quân Đấu Sĩ +12/25% AD' },
-    XaThu: { name: 'Xạ Thủ', bp: [2, 4], effect: 'Quân Xạ Thủ +10/20% Tốc Đánh' },
-    HoTro: { name: 'Hỗ Trợ', bp: [2, 3], effect: 'Quân Hỗ Trợ bắt đầu +15/30 Mana, kỹ năng +10% sức mạnh' }
+    ThuatSu: { name: 'Thuật Sư', bp: [2, 4], effect: 'Quân Thuật Sư kỹ năng +20/45% sức mạnh; đủ 4: thi triển kỹ năng 2 lần' },
+    XaThu: { name: 'Xạ Thủ', bp: [2, 4], effect: 'Quân Xạ Thủ +15/30% Tốc Đánh; đủ 4: bắn thêm 1 mũi tên phụ' },
+    DauSi: { name: 'Đấu Sĩ', bp: [2, 4], effect: 'Quân Đấu Sĩ +15/30% AD; đủ 4: +3% Tốc Đánh mỗi đòn đánh' },
+    TankMR: { name: 'Đỡ Đòn Phép', bp: [2, 3], effect: 'Quân Đỡ Đòn Phép +30/60 Kháng Phép & khiên đầu trận 150/250' },
+    TankAD: { name: 'Đỡ Đòn Vật Lý', bp: [2, 3], effect: 'Quân Đỡ Đòn Vật Lý +30/60 Giáp & khiên đầu trận 150/250' }
   };
+  const FX_KEYS = ['guinsoo', 'shiv', 'runaan', 'blueBuff', 'archangel', 'burnOnSkill', 'burnAura', 'giantSlayer', 'titan', 'doubleCast', 'ionic'];
 
   function U(id, name, cost, s, sin, fac, cls, skill) {
     return {
@@ -67,35 +70,35 @@
   const UNITS = [
     U('yisang_1', 'Yi Sang (Cơ Sở)', 1, { hp: 570, ad: 50, ap: 10, as: 0.65, range: 1, mana: 60 }, 'U Sầu', ['LCB'], ['DauSi'],
       { name: 'Đuôi Gián: Cắt', type: 'nuke', power: 2.0, desc: 'Gây sát thương phép lớn lên mục tiêu máu thấp nhất.' }),
-    U('rody_1', 'Rodion (Cơ Sở)', 1, { hp: 640, ad: 55, ap: 0, as: 0.6, range: 1, mana: 70 }, 'Tham Ăn', ['LCB'], ['DauSi'],
+    U('rody_1', 'Rodion (Cơ Sở)', 1, { hp: 640, ad: 55, ap: 0, as: 0.6, range: 1, mana: 70 }, 'Tham Ăn', ['LCB'], ['TankAD', 'TankMR'],
       { name: 'Nghiệt Chủng Giận Dữ', type: 'buff', power: 0, desc: 'Tăng 40% AD còn lại của trận.' }),
     U('sinclair_1', 'Sinclair (Cơ Sở)', 1, { hp: 520, ad: 42, ap: 30, as: 0.6, range: 2, mana: 60 }, 'Đố Kỵ', ['LCB', 'TheRing'], ['XaThu'],
       { name: 'Ngọn Giao Kỳ Lân', type: 'nuke', power: 1.8, desc: 'Đâm mạnh vào kẻ địch máu thấp nhất.' }),
-    U('gregor_1', 'Gregor (Cơ Sở)', 1, { hp: 600, ad: 40, ap: 40, as: 0.55, range: 1, mana: 70 }, 'Tham Ăn', ['LCB', 'OufiAssoc'], ['HoTro'],
+    U('gregor_1', 'Gregor (Cơ Sở)', 1, { hp: 600, ad: 40, ap: 40, as: 0.55, range: 1, mana: 70 }, 'Tham Ăn', ['LCB', 'OufiAssoc'], ['TankMR'],
       { name: 'Khuẩn Gai Bọc Vảy', type: 'shield', power: 1.5, desc: 'Tạo khiên cho bản thân.' }),
     U('don_2', 'Don Quixote (LCB)', 2, { hp: 560, ad: 58, ap: 0, as: 0.75, range: 1, mana: 55 }, 'Dục Vọng', ['LCB', 'CinqAssoc'], ['DauSi'],
       { name: 'Kỵ Sĩ Mang Giấc Mơ', type: 'buff', power: 0, desc: 'Tăng 50% AD còn lại của trận.' }),
-    U('faust_2', 'Faust (Dieci)', 2, { hp: 500, ad: 30, ap: 60, as: 0.6, range: 3, mana: 70 }, 'Kiêu Ngạo', ['Dieci'], ['HoTro'],
+    U('faust_2', 'Faust (Dieci)', 2, { hp: 500, ad: 30, ap: 60, as: 0.6, range: 3, mana: 70 }, 'Kiêu Ngạo', ['Dieci'], ['ThuatSu'],
       { name: 'Tri Thức Sửa Chữa', type: 'heal', power: 1.6, desc: 'Hồi máu đồng minh yếu nhất.' }),
     U('honglu_2', 'Hong Lu (Shi Hiệp)', 2, { hp: 590, ad: 52, ap: 20, as: 0.7, range: 1, mana: 60 }, 'Dục Vọng', ['ShiAssoc', 'CinqAssoc'], ['DauSi'],
       { name: 'Gậy Ngọc Quét', type: 'aoe', power: 1.4, desc: 'Quét sát thương quanh mục tiêu.' }),
-    U('ryoshu_2', 'Ryōshū (Kiếm Ẩn)', 2, { hp: 540, ad: 60, ap: 10, as: 0.7, range: 1, mana: 65 }, 'Dục Vọng', ['BladeLineage'], ['XaThu'],
+    U('ryoshu_2', 'Ryōshū (Kiếm Ẩn)', 2, { hp: 540, ad: 60, ap: 10, as: 0.7, range: 1, mana: 65 }, 'Dục Vọng', ['BladeLineage'], ['DauSi'],
       { name: 'Hoa Đào Trảm', type: 'nuke', power: 2.2, desc: 'Một nhát chém cực mạnh.' }),
     U('heathcliff_3', 'Heathcliff (Blade Lineage)', 3, { hp: 700, ad: 70, ap: 0, as: 0.6, range: 1, mana: 70 }, 'Thịnh Nộ', ['BladeLineage'], ['DauSi'],
       { name: 'Chém Như Gió', type: 'nuke', power: 2.4, desc: 'Gây sát thương vật lý khổng lồ.' }),
     U('ishmael_3', 'Ishmael (K Corp)', 3, { hp: 650, ad: 55, ap: 30, as: 0.6, range: 2, mana: 70 }, 'U Sầu', ['KCorp'], ['XaThu'],
       { name: 'Rìu Cứu Hộ', type: 'aoe', power: 1.5, desc: 'Ném rìu xuyên qua hàng địch.' }),
-    U('outis_3', 'Outis (Shi Hiệp)', 3, { hp: 600, ad: 35, ap: 65, as: 0.6, range: 3, mana: 75 }, 'Kiêu Ngạo', ['ShiAssoc', 'CinqAssoc'], ['HoTro'],
+    U('outis_3', 'Outis (Shi Hiệp)', 3, { hp: 600, ad: 35, ap: 65, as: 0.6, range: 3, mana: 75 }, 'Kiêu Ngạo', ['ShiAssoc', 'CinqAssoc'], ['ThuatSu'],
       { name: 'Chiến Thuật Vô Danh', type: 'heal', power: 1.8, desc: 'Hồi máu lớn cho đồng minh yếu nhất.' }),
-    U('meursault_3', 'Meursault (K Corp)', 3, { hp: 820, ad: 60, ap: 0, as: 0.5, range: 1, mana: 80 }, 'Lười Biếng', ['KCorp', 'ZweiAssoc'], ['DauSi'],
+    U('meursault_3', 'Meursault (K Corp)', 3, { hp: 820, ad: 60, ap: 0, as: 0.5, range: 1, mana: 80 }, 'Lười Biếng', ['KCorp', 'ZweiAssoc'], ['TankAD'],
       { name: 'Bất Động Như Sơn', type: 'shield', power: 2.0, desc: 'Khiên dày cho bản thân.' }),
     U('faust_3', 'Faust (W Corp)', 3, { hp: 560, ad: 40, ap: 70, as: 0.65, range: 3, mana: 70 }, 'Kiêu Ngạo', ['WCorp'], ['XaThu'],
       { name: 'Cổng Không Gian', type: 'nuke', power: 2.0, desc: 'Xạ sát thương phép từ xa.' }),
     U('yisang_4', 'Yi Sang (W Corp)', 4, { hp: 700, ad: 75, ap: 20, as: 0.75, range: 1, mana: 60 }, 'U Sầu', ['WCorp'], ['DauSi'],
       { name: 'Vết Cắt Không Gian', type: 'aoe', power: 1.6, desc: 'Cắt không gian, sát thương diện rộng.' }),
-    U('honglu_4', 'Hong Lu (Dieci)', 4, { hp: 720, ad: 45, ap: 85, as: 0.6, range: 3, mana: 80 }, 'Dục Vọng', ['Dieci', 'TheRing'], ['HoTro'],
+    U('honglu_4', 'Hong Lu (Dieci)', 4, { hp: 720, ad: 45, ap: 85, as: 0.6, range: 3, mana: 80 }, 'Dục Vọng', ['Dieci', 'TheRing'], ['ThuatSu'],
       { name: 'Tàng Kinh Các', type: 'nuke', power: 2.2, desc: 'Triệu hồi đòn pháp thuật hủy diệt.' }),
-    U('meursault_4', 'Meursault (Đao Phủ)', 4, { hp: 900, ad: 80, ap: 0, as: 0.55, range: 1, mana: 75 }, 'Lười Biếng', ['BladeLineage', 'Wuthering'], ['DauSi'],
+    U('meursault_4', 'Meursault (Đao Phủ)', 4, { hp: 900, ad: 80, ap: 0, as: 0.55, range: 1, mana: 75 }, 'Lười Biếng', ['BladeLineage', 'Wuthering'], ['TankAD', 'TankMR'],
       { name: 'Chém Một Hạ', type: 'nuke', power: 2.6, desc: 'Một phát chém kết liễu.' }),
     U('ishmael_4', 'Ishmael (Thợ Săn)', 4, { hp: 760, ad: 65, ap: 40, as: 0.7, range: 2, mana: 70 }, 'U Sầu', ['KCorp', 'ZweiAssoc'], ['XaThu'],
       { name: 'Tâm Thức Thợ Săn', type: 'buff', power: 0, desc: 'Tăng 45% AD còn lại của trận.' }),
@@ -103,7 +106,7 @@
       { name: 'Bách Hoa Tề Phóng', type: 'aoe', power: 1.9, desc: 'Trăm hoa đao kỹ sát thương diện rộng.' }),
     U('heathcliff_5', 'Heathcliff (Wild Hunt)', 5, { hp: 1000, ad: 85, ap: 40, as: 0.6, range: 1, mana: 80 }, 'Thịnh Nộ', ['WCorp', 'Wuthering'], ['DauSi'],
       { name: 'Săn Bắn Điên Cuồng', type: 'nuke', power: 2.5, desc: 'Đòn kết liễu của thợ săn cuồng nộ.' }),
-    U('faust_5', 'Faust (Toàn Tri)', 5, { hp: 800, ad: 40, ap: 110, as: 0.6, range: 4, mana: 90 }, 'Kiêu Ngạo', ['Dieci', 'TheRing'], ['HoTro'],
+    U('faust_5', 'Faust (Toàn Tri)', 5, { hp: 800, ad: 40, ap: 110, as: 0.6, range: 4, mana: 90 }, 'Kiêu Ngạo', ['Dieci', 'TheRing'], ['ThuatSu'],
       { name: 'Tri Thức Tuyệt Đối', type: 'aoe', power: 1.8, desc: 'Sát thương phép toàn diện.' })
   ];
 
@@ -111,12 +114,13 @@
   for (const u of UNITS) UNIT_MAP[u.id] = u;
 
   const COMPONENTS = [
-    { id: 'c_blade', name: 'Huyết Kiếm', icon: '🗡', stats: { ad: 10 } },
-    { id: 'c_tome', name: 'Grimoir', icon: '📕', stats: { ap: 15 } },
-    { id: 'c_plate', name: 'Giáp Thép', icon: '🛡', stats: { armor: 20 } },
-    { id: 'c_cloak', name: 'Áo Choàng', icon: '🧥', stats: { mr: 20 } },
-    { id: 'c_bow', name: 'Cung Tốc', icon: '🏹', stats: { as: 0.1 } },
-    { id: 'c_vial', name: 'Bình Máu', icon: '🩸', stats: { hp: 150 } },
+    { id: 'c_blade', name: 'Kiếm B.F', icon: '🗡', stats: { ad: 10 } },
+    { id: 'c_bow', name: 'Cung Tơ', icon: '🎯', stats: { as: 0.1 } },
+    { id: 'c_tome', name: 'Ná Hủy Diệt', icon: '📖', stats: { ap: 15 } },
+    { id: 'c_tear', name: 'Nước Mắt', icon: '💧', stats: { manaStart: 18 } },
+    { id: 'c_plate', name: 'Giáp Xích', icon: '🛡', stats: { armor: 20 } },
+    { id: 'c_cloak', name: 'Kháng Phép', icon: '🧥', stats: { mr: 20 } },
+    { id: 'c_vial', name: 'Đai Lưng', icon: '🩸', stats: { hp: 150 } },
     { id: 'c_spat', name: 'Xẻng Vàng', icon: '🥄', stats: { hp: 100 } },
     { id: 'c_pan', name: 'Chảo Sắt', icon: '🍳', stats: { hp: 100, armor: 10 } }
   ];
@@ -129,42 +133,51 @@
   }
 
   const COMBO_DEFS = [
-    ['c_blade', 'c_blade', 'Song Đao Điên Cuồng', '⚔', { ad: 40 }, { lifesteal: 0.15 }],
-    ['c_blade', 'c_tome', 'Ký Ức Gương Vỡ', '🔮', { ad: 20, ap: 20 }, null],
-    ['c_blade', 'c_plate', 'Áo Choàng K Corp', '🛡', { ad: 20, armor: 20 }, null],
-    ['c_blade', 'c_cloak', 'Dao Găm Đêm', '🌑', { ad: 20, mr: 20 }, null],
-    ['c_blade', 'c_bow', 'Nỏ Thần W Corp', '🎯', { ad: 20, as: 0.2 }, null],
-    ['c_blade', 'c_vial', 'Máu K Corp', '💉', { ad: 20, hp: 150 }, null],
-    ['c_tome', 'c_tome', 'Tàng Kinh Dieci', '📜', { ap: 40 }, null],
-    ['c_tome', 'c_plate', 'Khiên Gai Gregor', '🌵', { ap: 20, armor: 20 }, null],
-    ['c_tome', 'c_cloak', 'Màn Sương U Sầu', '🌫', { ap: 20, mr: 20 }, null],
-    ['c_tome', 'c_bow', 'Trượng Thời Gian', '⏳', { ap: 20, as: 0.2 }, null],
-    ['c_tome', 'c_vial', 'Bình Dưỡng Chất', '🧪', { ap: 20, hp: 150 }, null],
-    ['c_plate', 'c_plate', 'Giáp Huyết Thép', '⛓', { armor: 50 }, { thorns: 15 }],
-    ['c_plate', 'c_cloak', 'Trận Pháp Song Giáp', '☯', { armor: 25, mr: 25 }, null],
-    ['c_plate', 'c_bow', 'Dây Chằng Bóng Tối', '🕸', { armor: 20, as: 0.2 }, null],
-    ['c_plate', 'c_vial', 'Tường Thành Sắt', '🧱', { armor: 20, hp: 150 }, null],
-    ['c_cloak', 'c_cloak', 'Áo Choàng Bóng Tối', '🌑', { mr: 50 }, null],
-    ['c_cloak', 'c_bow', 'Giày Thần Tốc', '👟', { mr: 20, as: 0.2 }, null],
-    ['c_cloak', 'c_vial', 'Lá Chắn Sinh Mệnh', '🫀', { mr: 20, hp: 150 }, null],
-    ['c_bow', 'c_bow', 'Cung Siết Lửa', '🔥', { as: 0.4 }, null],
-    ['c_bow', 'c_vial', 'Tim Đồng Hồ', '🕰', { as: 0.2, hp: 150 }, null],
-    ['c_vial', 'c_vial', 'Trái Tim EGO', '❤', { hp: 400 }, { regen: 10 }],
-    ['c_spat', 'c_blade', 'Xẻng Huyết Kiếm', '🥄', { ad: 25, hp: 150 }, null],
-    ['c_spat', 'c_tome', 'Xẻng Ma Thuật', '🥄', { ap: 35, hp: 100 }, null],
-    ['c_spat', 'c_bow', 'Xẻng Thần Tốc', '🥄', { as: 0.25, hp: 100 }, null],
-    ['c_spat', 'c_vial', 'Xẻng Hồi Máu', '🥄', { hp: 300 }, { regen: 8 }],
-    ['c_spat', 'c_pan', 'Xẻng Chảo Vàng', '🏆', { hp: 350, ad: 25, ap: 25 }, { regen: 10 }],
-    ['c_pan', 'c_plate', 'Chảo Chống Đạn', '🍳', { hp: 350, armor: 35 }, null],
-    ['c_pan', 'c_cloak', 'Chảo Phản Phép', '🍳', { hp: 350, mr: 35 }, null],
-    ['c_pan', 'c_blade', 'Chảo Chiên Máu', '🍳', { hp: 250, ad: 20 }, { lifesteal: 0.12 }],
-    ['c_pan', 'c_tome', 'Chảo Nấu Sách', '🍳', { hp: 250, ap: 30 }, null],
-    ['c_spat', 'c_plate', 'Xẻng Kim Cương', '🥄', { hp: 250, armor: 25 }, null],
-    ['c_spat', 'c_cloak', 'Xẻng Bóng Tối', '🥄', { hp: 250, mr: 25 }, null],
+    ['c_blade', 'c_blade', 'Vô Cực Kiếm', '⚔', { ad: 30 }, { crit: 0.25, critDmg: 0.40 }],
+    ['c_blade', 'c_tome', 'Kiếm Hút Huyết', '🗡', { ad: 15, ap: 15 }, { lifesteal: 0.22 }],
+    ['c_blade', 'c_plate', 'Đêm Vô Ảnh', '🌑', { ad: 15, armor: 15 }, { drPct: 0.08 }],
+    ['c_blade', 'c_cloak', 'Huyết Kiếm Máu Lạnh', '🩸', { ad: 25 }, { lifesteal: 0.30 }],
+    ['c_blade', 'c_bow', 'Lưỡi Diệt Khổng Lồ', '🎯', { ad: 15, as: 0.1 }, { giantSlayer: true }],
+    ['c_blade', 'c_vial', 'Găng Titan Sterak', '💪', { ad: 15, hp: 150 }, { shieldStartPct: 0.30 }],
+    ['c_blade', 'c_tear', 'Thương Shojin', '🔱', { ad: 15 }, { manaOnHit: 12 }],
+    ['c_blade', 'c_spat', 'Xẻng Huyết Kiếm', '🥄', { ad: 25, hp: 100 }, {}],
+    ['c_blade', 'c_pan', 'Chảo Xuyên Giáp', '🍳', { ad: 20, hp: 100, armor: 10 }, {}],
+    ['c_tome', 'c_tome', 'Mũ Rabadon', '🎩', { ap: 25 }, { apAmp: 0.30 }],
+    ['c_tome', 'c_plate', 'Vương Miện Gai', '🌵', { ap: 20, armor: 20 }, {}],
+    ['c_tome', 'c_cloak', 'Tia Lửa Ion', '⚡', { ap: 15, mr: 20 }, { ionic: true }],
+    ['c_tome', 'c_bow', 'Trượng Hủy Diệt', '💥', { ap: 20, as: 0.15 }, {}],
+    ['c_tome', 'c_vial', 'Morellonomicon', '📕', { ap: 20, hp: 100 }, { burnOnSkill: true }],
+    ['c_tome', 'c_tear', 'Trượng Đại Thiên Sứ', '📖', { ap: 15 }, { archangel: true }],
+    ['c_tome', 'c_spat', 'Xẻng Ma Thuật', '🥄', { ap: 35, hp: 100 }, {}],
+    ['c_tome', 'c_pan', 'Chảo Nấu Sách', '🍳', { ap: 30, hp: 100 }, {}],
+    ['c_plate', 'c_plate', 'Áo Giáp Gai', '🌵', { armor: 40 }, { thorns: 0.30 }],
+    ['c_plate', 'c_cloak', 'Song Giáp Bạch Ngân', '☯', { armor: 20, mr: 20 }, {}],
+    ['c_plate', 'c_bow', 'Khiên Titan', '🗿', { armor: 15, as: 0.1 }, { titan: true }],
+    ['c_plate', 'c_vial', 'Áo Choàng Mặt Trời', '☀', { armor: 25, hp: 150 }, { burnAura: true }],
+    ['c_plate', 'c_tear', 'Lồng Đèn Trấn Hồn', '🏮', { armor: 20 }, { manaStart: 15 }],
+    ['c_plate', 'c_spat', 'Xẻng Kim Cương', '🥄', { hp: 250, armor: 25 }, {}],
+    ['c_plate', 'c_pan', 'Chảo Chống Đạn', '🍳', { hp: 350, armor: 35 }, {}],
+    ['c_cloak', 'c_cloak', 'Vuốt Rồng', '🐉', { mr: 50 }, { drPct: 0.20 }],
+    ['c_cloak', 'c_bow', 'Đao Cuồng Phong', '🌪', { as: 0.15, mr: 15 }, { runaan: true }],
+    ['c_cloak', 'c_vial', 'Lá Chắn Sinh Mệnh', '🛡', { mr: 20, hp: 150 }, {}],
+    ['c_cloak', 'c_tear', 'Bình Nước Thánh', '💠', { mr: 15 }, { manaStart: 15 }],
+    ['c_cloak', 'c_spat', 'Xẻng Bóng Tối', '🥄', { hp: 250, mr: 25 }, {}],
+    ['c_cloak', 'c_pan', 'Chảo Phản Phép', '🍳', { hp: 350, mr: 35 }, {}],
+    ['c_bow', 'c_bow', 'Nỏ Thần Guinsoo', '🔥', { as: 0.25 }, { guinsoo: true }],
+    ['c_bow', 'c_vial', 'Tim Đồng Hồ', '⏱', { as: 0.15, hp: 150 }, {}],
+    ['c_bow', 'c_tear', 'Kiếm Sét Statikk', '⚡', { as: 0.1 }, { shiv: true }],
+    ['c_bow', 'c_spat', 'Xẻng Thần Tốc', '🥄', { as: 0.25, hp: 100 }, {}],
+    ['c_bow', 'c_pan', 'Chảo Rán Thần Tốc', '🍳', { hp: 250, as: 0.2 }, {}],
+    ['c_vial', 'c_vial', 'Giáp Warmog', '❤', { hp: 600 }, { regen: 15 }],
+    ['c_vial', 'c_tear', 'Nghi Thức Cứu Rỗi', '💠', { hp: 150 }, { manaStart: 15 }],
+    ['c_vial', 'c_spat', 'Xẻng Hồi Máu', '🥄', { hp: 300 }, { regen: 8 }],
+    ['c_vial', 'c_pan', 'Chảo Súp Nóng', '🍳', { hp: 350 }, { regen: 6 }],
+    ['c_tear', 'c_tear', 'Xanh Thẳm (Blue Buff)', '💙', {}, { manaStart: 30, blueBuff: true }],
+    ['c_tear', 'c_spat', 'Xẻng Nước Mắt', '🥄', { hp: 100 }, { manaStart: 20 }],
+    ['c_tear', 'c_pan', 'Chảo Súp Đặc', '🍳', { hp: 200 }, { manaStart: 15 }],
     ['c_spat', 'c_spat', 'Xẻng Nhân Bản', '🥄', { hp: 400 }, { regen: 6 }],
-    ['c_pan', 'c_bow', 'Chảo Rán Thần Tốc', '🍳', { hp: 250, as: 0.2 }, null],
-    ['c_pan', 'c_vial', 'Chảo Súp Nóng', '🍳', { hp: 350 }, { regen: 6 }],
-    ['c_pan', 'c_pan', 'Chảo Song Sát', '🍳', { hp: 500, armor: 20 }, null]
+    ['c_spat', 'c_pan', 'Xẻng Chảo Vàng', '🏆', { hp: 350, ad: 25, ap: 25 }, { regen: 10 }],
+    ['c_pan', 'c_pan', 'Chảo Song Sát', '🍳', { hp: 500, armor: 20 }, {}]
   ];
 
   const COMBOS = {};
@@ -699,7 +712,10 @@
     const am = unit.star === 1 ? 1 : unit.star === 2 ? 1.5 : 2.25;
     let hp = def.hp * sm, ad = def.ad * am, ap = def.ap * am, as = def.as,
       range = def.range, armor = 20, mr = 20, manaStart = 0,
-      lifesteal = 0, crit = 0, skillPow = 1, regen = 0;
+      lifesteal = 0, crit = 0, critDmg = 0.3, skillPow = 1, regen = 0,
+      dmgAmp = 0, drPct = 0, apAmp = 0, manaOnHit = 0, thorns = 0,
+      shieldStart = 0, shieldStartPct = 0;
+    const fx = {};
     for (const itId of unit.items || []) {
       const it = ITEM_MAP[itId];
       if (!it) continue;
@@ -710,9 +726,22 @@
       as += st.as || 0;
       armor += st.armor || 0;
       mr += st.mr || 0;
+      manaStart += st.manaStart || 0;
       if (it.passive) {
-        lifesteal += it.passive.lifesteal || 0;
-        regen += it.passive.regen || 0;
+        const p = it.passive;
+        lifesteal += p.lifesteal || 0;
+        regen += p.regen || 0;
+        crit += p.crit || 0;
+        critDmg += p.critDmg || 0;
+        dmgAmp += p.dmgAmp || 0;
+        drPct += p.drPct || 0;
+        apAmp += p.apAmp || 0;
+        manaOnHit += p.manaOnHit || 0;
+        manaStart += p.manaStart || 0;
+        thorns += p.thorns || 0;
+        shieldStart += p.shieldStart || 0;
+        shieldStartPct += p.shieldStartPct || 0;
+        for (const fk of FX_KEYS) if (p[fk]) fx[fk] = true;
       }
     }
     const holderTraits = (def.traits || []).concat(def.classes || []);
@@ -728,7 +757,11 @@
       else if (t === 'ShiAssoc') { as += 0.10; range += 1; }
       else if (t === 'DauSi') ad *= 1 + [0.12, 0.25][tier - 1];
       else if (t === 'XaThu') as += [0.10, 0.20][tier - 1];
-      else if (t === 'HoTro') { manaStart += [15, 30][tier - 1]; skillPow += [0.10, 0.20][tier - 1]; }
+      else if (t === 'ThuatSu') { skillPow += [0.20, 0.45][tier - 1]; if (tier >= 2) fx.doubleCast = true; }
+      else if (t === 'XaThu') { as += [0.15, 0.30][tier - 1]; if (tier >= 2) fx.archer = true; }
+      else if (t === 'DauSi') { ad *= 1 + [0.15, 0.30][tier - 1]; if (tier >= 2) fx.duelist = true; }
+      else if (t === 'TankMR') { mr += [30, 60][tier - 1]; shieldStart += [150, 250][tier - 1]; }
+      else if (t === 'TankAD') { armor += [30, 60][tier - 1]; shieldStart += [150, 250][tier - 1]; }
       else if (t === 'ZweiAssoc') { armor += [15, 30][tier - 1]; mr += [15, 30][tier - 1]; }
       else if (t === 'CinqAssoc') { ad *= 1 + [0.12, 0.22][tier - 1]; crit = Math.max(crit, 0.15); }
       else if (t === 'OufiAssoc') { hp += [150, 300][tier - 1]; armor += [10, 20][tier - 1]; }
@@ -748,7 +781,9 @@
     return {
       hp: Math.round(hp), ad: Math.round(ad), ap: Math.round(ap), as,
       range, armor: Math.round(armor), mr: Math.round(mr),
-      manaStart, lifesteal, crit, skillPow, regen, maxMana: def.mana
+      manaStart, lifesteal, crit, critDmg, skillPow, regen, maxMana: def.mana,
+      dmgAmp, drPct, apAmp, manaOnHit, thorns,
+      shieldStart: Math.round(shieldStart + hp * shieldStartPct), fx
     };
   }
 
@@ -759,6 +794,8 @@
       armor: 20, mr: 20, mana: 0, maxMana: 9999,
       atkCd: 0.3, moveCd: 0, lastAttackTarget: null, lastAttackTime: -9,
       lifesteal: 0, crit: 0, skillPow: 1, sin: null, clashBonus: 0, regen: 0,
+      critDmg: 0.3, dmgAmp: 0, drPct: 0, apAmp: 0, manaOnHit: 0, thorns: 0,
+      fx: null, atkCount: 0, guinsooStacks: 0, titanStacks: 0, burnUntil: 0, auraCd: 0,
       skill: null, buffed: false, alive: true
     }, opts);
   }
@@ -875,7 +912,10 @@
         r: PLAYER_ROWS + Math.floor(i / BOARD_W), c: i % BOARD_W,
         hp: st.hp, maxHp: st.hp, ad: st.ad, ap: st.ap, as: st.as, range: st.range,
         armor: st.armor, mr: st.mr, mana: st.manaStart, maxMana: st.maxMana,
-        lifesteal: st.lifesteal, crit: st.crit, skillPow: st.skillPow, regen: st.regen,
+        lifesteal: st.lifesteal, crit: st.crit, critDmg: st.critDmg, skillPow: st.skillPow, regen: st.regen,
+        dmgAmp: st.dmgAmp || 0, drPct: st.drPct || 0, apAmp: st.apAmp || 0,
+        manaOnHit: st.manaOnHit || 0, thorns: st.thorns || 0, fx: st.fx || null,
+        shield: st.shieldStart || 0,
         skill: def.skill, sin: def.sin, cost: def.cost || 1,
         clashBonus: mods.clashBonus || 0
       }));
@@ -930,25 +970,49 @@
     return ap * (100 / (100 + Math.max(0, mr)));
   }
 
-  function dealDamage(cb, attacker, target, amount) {
-    if (!target.alive) return;
-    let dmg = Math.max(0, amount);
+  function dealDamage(cb, attacker, target, amount, opts) {
+    opts = opts || {};
+    if (!target || !target.alive || amount <= 0) return;
+    let dmg = amount;
+    if (attacker) {
+      dmg *= 1 + (attacker.dmgAmp || 0);
+      if (attacker.fx && attacker.fx.giantSlayer && target.maxHp >= 1600) dmg *= 1.12;
+    }
     if (cb.dmgAmp) dmg *= cb.dmgAmp;
-    if (cb.stats) {
-      const from = attacker ? attacker.team : 1;
-      cb.stats[from].dealt += Math.round(dmg);
-      cb.stats[target.team].taken += Math.round(dmg);
+    if (target.drPct) dmg *= 1 - Math.min(0.6, target.drPct);
+    dmg = Math.max(0, dmg);
+    if (cb.stats && attacker) {
+      const from = attacker.team === undefined ? 1 : attacker.team;
+      if (cb.stats[from]) cb.stats[from].dealt += Math.round(dmg);
+      if (cb.stats[target.team]) cb.stats[target.team].taken += Math.round(dmg);
+    }
+    if (dmg > 0 && target.maxMana < 9999 && !opts.noMana) {
+      target.mana = Math.min(target.maxMana, target.mana + Math.min(target.maxMana * 0.425, dmg * 0.08));
+    }
+    if (target.fx && target.fx.titan && opts.isAttack) {
+      target.titanStacks = Math.min(15, (target.titanStacks || 0) + 1);
+      target.armor += 2;
+      target.mr += 2;
     }
     if (target.shield > 0) {
       const absorbed = Math.min(target.shield, dmg);
       target.shield -= absorbed;
       dmg -= absorbed;
     }
-    if (dmg > 0) pushFloat(cb, target, '-' + Math.round(dmg), target.hitT === cb.t ? 'crit' : 'dmg');
+    if (dmg > 0) pushFloat(cb, target, '-' + Math.round(dmg), opts.isCrit ? 'crit' : 'dmg');
     target.hitT = cb.t;
     target.hp -= dmg;
     if (attacker && attacker.lifesteal > 0 && attacker.alive) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + dmg * attacker.lifesteal);
+    }
+    if (opts.isAttack && target.thorns > 0 && attacker && attacker.alive && attacker !== target && !opts.isReflect) {
+      const ref = magic(amount * target.thorns, attacker.mr);
+      pushFloat(cb, attacker, '🌵' + Math.round(ref), 'dmg');
+      dealDamage(cb, target, attacker, ref, { isReflect: true, noMana: true });
+    }
+    if (opts.isSkill && attacker && attacker.fx && attacker.fx.burnOnSkill && target.alive) {
+      target.burnUntil = cb.t + 5;
+      target.burnTeam = attacker.team;
     }
     if (target.hp <= 0) {
       target.hp = 0;
@@ -965,6 +1029,7 @@
     const clash = target.lastAttackTarget === f.uid && (cb.t - target.lastAttackTime) <= 0.6;
     f.lastAttackTarget = target.uid;
     f.lastAttackTime = cb.t;
+    f.atkCount = (f.atkCount || 0) + 1;
     if (clash) {
       let pa = f.ad + f.ap * 0.5, pb = target.ad + target.ap * 0.5;
       if (sinBeats(f.sin, target.sin)) pa *= 1.2;
@@ -973,24 +1038,45 @@
       pb *= 1 + (target.clashBonus || 0);
       pushEvent(cb, '⚔️ CLASH! ' + f.name + ' vs ' + target.name);
       if (pa >= pb) {
-        dealDamage(cb, f, target, phys(f.ad, target.armor));
-        dealDamage(cb, target, f, phys(target.ad * 0.35, f.armor));
+        dealDamage(cb, f, target, phys(f.ad, target.armor), { isAttack: true });
+        dealDamage(cb, target, f, phys(target.ad * 0.35, f.armor), { isAttack: true });
       } else {
-        dealDamage(cb, target, f, phys(target.ad, f.armor));
-        dealDamage(cb, f, target, phys(f.ad * 0.35, target.armor));
+        dealDamage(cb, target, f, phys(target.ad, f.armor), { isAttack: true });
+        dealDamage(cb, f, target, phys(f.ad * 0.35, target.armor), { isAttack: true });
       }
       return;
     }
     let dmg = phys(f.ad, target.armor);
     const isCrit = f.crit > 0 && cb.rng.next() < f.crit;
     if (isCrit) {
-      dmg *= 1.3;
+      dmg *= 1 + (f.critDmg || 0.3);
       pushEvent(cb, '✨ ' + f.name + ' chí mạng!');
     }
     f.swingT = cb.t;
-    dealDamage(cb, f, target, dmg);
-    if (isCrit && target.hitT === cb.t) target.hitT = null; // keep normal color; crit handled via dmg amount
-    if (f.maxMana < 9999) f.mana = Math.min(f.maxMana, f.mana + 10);
+    if (f.fx && f.fx.ionic) target.mr = Math.max(0, target.mr - 2);
+    if (f.fx && f.fx.duelist) f.as = Math.min(2.5, f.as + 0.03);
+    if (f.fx && f.fx.guinsoo) f.as = Math.min(2.5, f.as + 0.04);
+    dealDamage(cb, f, target, dmg, { isAttack: true, isCrit });
+    if (f.maxMana < 9999) f.mana = Math.min(f.maxMana, f.mana + 10 + (f.manaOnHit || 0));
+    if (!target.alive) return;
+    const others = cb.fighters.filter(x => x.alive && x.team !== f.team && x !== target)
+      .sort((a, b) => (Math.abs(a.r - f.r) + Math.abs(a.c - f.c)) - (Math.abs(b.r - f.r) + Math.abs(b.c - f.c)));
+    if (f.fx && f.fx.archer) {
+      const t2 = others[0] || target;
+      dealDamage(cb, f, t2, dmg * 0.5, { noMana: true });
+    }
+    if (f.fx && f.fx.runaan) {
+      for (const t2 of others.slice(0, 2)) {
+        dealDamage(cb, f, t2, dmg * 0.6, { noMana: true });
+      }
+    }
+    if (f.fx && f.fx.shiv && f.atkCount % 3 === 0) {
+      const chain = [target].concat(others).slice(0, 3);
+      for (const t2 of chain) {
+        dealDamage(cb, f, t2, magic(90 + f.ap * 0.15, t2.mr), { isSkill: true, noMana: true });
+      }
+      pushEvent(cb, '⚡ ' + f.name + ' xạ sét lan!');
+    }
   }
 
   function castSkill(cb, f) {
@@ -999,63 +1085,69 @@
       return;
     }
     f.mana = 0;
-    const skill = f.skill;
-    const pow = f.skillPow;
-    const enemies = cb.fighters.filter(x => x.alive && x.team !== f.team);
-    const allies = cb.fighters.filter(x => x.alive && x.team === f.team);
-    if (!enemies.length) return;
-    pushEvent(cb, '🌟 ' + f.name + ' kích hoạt EGO: ' + skill.name + '!');
+    const apEff = f.ap * (1 + (f.apAmp || 0));
     if (f.star === 3 && f.cost === 5) {
       pushEvent(cb, '👑 ' + f.name + ' — TUYỆT CHIÊU 3★ 5-COST! Sát thương khủng khiếp!');
       pushFloat(cb, f, '✨ TUYỆT CHIÊU ✨', 'ult');
       cb.ultT = cb.t;
     }
-    if (skill.type === 'nuke') {
-      let target = enemies[0], bestRatio = Infinity;
-      for (const e of enemies) {
-        const ratio = e.hp / e.maxHp;
-        if (ratio < bestRatio) { bestRatio = ratio; target = e; }
-      }
-      const dmg = (magic(f.ap * skill.power, target.mr) + phys(f.ad, target.armor)) * pow;
-      dealDamage(cb, f, target, dmg);
-    } else if (skill.type === 'aoe') {
-      let target = enemies[0], bestD = Infinity;
-      for (const e of enemies) {
-        const d = Math.abs(e.r - f.r) + Math.abs(e.c - f.c);
-        if (d < bestD) { bestD = d; target = e; }
-      }
-      for (const e of enemies.slice()) {
-        const d = Math.abs(e.r - target.r) + Math.abs(e.c - target.c);
-        const mult = d <= 1 ? 1 : d <= 2 ? 0.6 : 0.3;
-        if (mult > 0) {
-          dealDamage(cb, f, e, magic(f.ap * skill.power * mult, e.mr) * pow);
+    const doCast = () => {
+      const skill = f.skill;
+      const pow = f.skillPow;
+      const enemies = cb.fighters.filter(x => x.alive && x.team !== f.team);
+      const allies = cb.fighters.filter(x => x.alive && x.team === f.team);
+      if (!enemies.length) return;
+      pushEvent(cb, '🌟 ' + f.name + ' kích hoạt EGO: ' + skill.name + '!');
+      if (skill.type === 'nuke') {
+        let target = enemies[0], bestRatio = Infinity;
+        for (const e of enemies) {
+          const ratio = e.hp / e.maxHp;
+          if (ratio < bestRatio) { bestRatio = ratio; target = e; }
+        }
+        const dmg = (magic(apEff * skill.power, target.mr) + phys(f.ad, target.armor)) * pow;
+        dealDamage(cb, f, target, dmg, { isSkill: true });
+      } else if (skill.type === 'aoe') {
+        let target = enemies[0], bestD = Infinity;
+        for (const e of enemies) {
+          const d = Math.abs(e.r - f.r) + Math.abs(e.c - f.c);
+          if (d < bestD) { bestD = d; target = e; }
+        }
+        for (const e of enemies.slice()) {
+          const d = Math.abs(e.r - target.r) + Math.abs(e.c - target.c);
+          const mult = d <= 1 ? 1 : d <= 2 ? 0.6 : 0.3;
+          if (mult > 0) {
+            dealDamage(cb, f, e, magic(apEff * skill.power * mult, e.mr) * pow, { isSkill: true });
+          }
+        }
+      } else if (skill.type === 'heal') {
+        let target = f, bestRatio = Infinity;
+        for (const a of allies) {
+          const ratio = a.hp / a.maxHp;
+          if (ratio < bestRatio) { bestRatio = ratio; target = a; }
+        }
+        const heal = (150 + apEff * skill.power) * pow;
+        const beforeHp = target.hp;
+        target.hp = Math.min(target.maxHp, target.hp + heal);
+        pushFloat(cb, target, '+' + Math.round(target.hp - beforeHp), 'heal');
+        if (cb.stats) cb.stats[f.team].healed += Math.round(target.hp - beforeHp);
+        pushEvent(cb, '💚 ' + target.name + ' hồi ' + Math.round(heal) + ' HP');
+      } else if (skill.type === 'shield') {
+        const sh = (150 + apEff * skill.power) * pow;
+        f.shield += sh;
+        pushFloat(cb, f, '✨' + Math.round(sh), 'shield');
+        if (cb.stats) cb.stats[f.team].buffed += Math.round(sh);
+        pushEvent(cb, '🛡 ' + f.name + ' nhận khiên ' + Math.round(sh));
+      } else if (skill.type === 'buff') {
+        if (!f.buffed) {
+          f.buffed = true;
+          f.ad = Math.round(f.ad * 1.4);
+          pushEvent(cb, '💢 ' + f.name + ' tăng sức mạnh!');
         }
       }
-    } else if (skill.type === 'heal') {
-      let target = f, bestRatio = Infinity;
-      for (const a of allies) {
-        const ratio = a.hp / a.maxHp;
-        if (ratio < bestRatio) { bestRatio = ratio; target = a; }
-      }
-      const heal = (150 + f.ap * skill.power) * pow;
-      const beforeHp = target.hp;
-      target.hp = Math.min(target.maxHp, target.hp + heal);
-      pushFloat(cb, target, '+' + Math.round(target.hp - beforeHp), 'heal');
-      if (cb.stats) cb.stats[f.team].healed += Math.round(target.hp - beforeHp);
-      pushEvent(cb, '💚 ' + target.name + ' hồi ' + Math.round(heal) + ' HP');
-    } else if (skill.type === 'shield') {
-      const sh = (150 + f.ap * skill.power) * pow;
-      f.shield += sh;
-      pushFloat(cb, f, '✨' + Math.round(sh), 'shield');
-      if (cb.stats) cb.stats[f.team].buffed += Math.round(sh);
-      pushEvent(cb, '🛡 ' + f.name + ' nhận khiên ' + Math.round(sh));
-    } else if (skill.type === 'buff') {
-      if (!f.buffed) {
-        f.buffed = true;
-        f.ad = Math.round(f.ad * 1.4);
-        pushEvent(cb, '💢 ' + f.name + ' tăng sức mạnh!');
-      }
-    }
+    };
+    doCast();
+    if (f.fx && f.fx.doubleCast && f.alive) doCast();
+    if (f.fx && f.fx.blueBuff) f.mana = Math.min(f.maxMana, 30);
   }
 
   function stepToward(cb, f, target) {
@@ -1090,7 +1182,24 @@
     }
     for (const f of cb.fighters.slice()) {
       if (!f.alive) continue;
-      if (f.maxMana < 9999) f.mana = Math.min(f.maxMana, f.mana + 4 * dt);
+      if (f.burnUntil && cb.t < f.burnUntil) {
+        dealDamage(cb, { team: f.burnTeam === undefined ? 1 : f.burnTeam, alive: true, lifesteal: 0, fx: null, maxMana: 9999 }, f, f.maxHp * 0.02 * dt, { noMana: true });
+        if (!f.alive) continue;
+      }
+      if (f.fx && f.fx.archangel) f.ap += 4 * dt;
+      if (f.fx && f.fx.burnAura) {
+        f.auraCd = (f.auraCd || 0) - dt;
+        if (f.auraCd <= 0) {
+          f.auraCd = 1;
+          for (const e of cb.fighters) {
+            if (!e.alive || e.team === f.team) continue;
+            if (Math.abs(e.r - f.r) + Math.abs(e.c - f.c) <= 2) {
+              e.burnUntil = cb.t + 2;
+              e.burnTeam = f.team;
+            }
+          }
+        }
+      }
       if (f.regen > 0 && f.hp < f.maxHp) {
         f.hp = Math.min(f.maxHp, f.hp + f.regen * dt);
       }
@@ -1288,11 +1397,19 @@
           state.orbs.push({ id: 'orb' + state.orbs.length, type: 'blue' });
           log(state, '🎁 Quái rơi: ' + comp.name + ' + ' + ORB_TYPES.blue.icon + ' Quả cầu!');
         }
+        if (r >= 5) {
+          const compR = state.rng.pick(COMPONENTS);
+          state.items.push(compR.id);
+          log(state, '🎁 Quái rơi: ' + compR.name);
+        }
         return;
       }
       const comp = state.rng.pick(COMPONENTS);
       state.items.push(comp.id);
       log(state, '👹 Quái rơi: ' + comp.name);
+      const comp2 = state.rng.pick(COMPONENTS);
+      state.items.push(comp2.id);
+      log(state, '🎁 Quái rơi thêm: ' + comp2.name);
       type = stage >= 5 ? 'prismatic' : (stage >= 3 ? 'gold' : 'blue');
       state.orbs.push({ id: 'orb' + state.orbs.length, type });
       log(state, 'ORB ' + ORB_TYPES[type].icon + ' ' + ORB_TYPES[type].name + ' rơi ra!');
@@ -1469,7 +1586,7 @@
     addItemToUnit, removeItemFromUnit, combineTray, combineOnUnit,
     openChest, selectCore, skipCore, openOrb, ackEncounter, ORB_TYPES, ENCOUNTERS, pickCarousel,
     computeTraits, computeUnitStats, collectMods,
-    startCombat, stepCombat, finishRound,
+    startCombat, stepCombat, finishRound, dealDamage, attack, castSkill,
     benchCount, boardCount, allInstances, streakBonus, playerDamage, toggleShopLock
   };
 });
