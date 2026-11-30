@@ -462,3 +462,77 @@ button.mini { font-size: 10.5px; padding: 3px 8px; }
 .core-card.aug-gold .ctier { background: var(--gold-dim); }
 .core-card.aug-prismatic { border-color: #c84dff; box-shadow: 0 0 16px rgba(200,77,255,.4); }
 .core-card.aug-prismatic .ctier { background: #c84dff; color: #fff; }
+
+/* ============ COMBAT EFFECTS (TFT-like juice) ============ */
+.cell.hex { position: relative; }
+.dfloat {
+  position: absolute; left: 50%; top: 8px; z-index: 25;
+  transform: translateX(-50%);
+  font-size: 13px; font-weight: 800; pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.8);
+  white-space: nowrap;
+}
+.dfloat-dmg { color: #ffe9b0; font-size: 12px; }
+.dfloat-crit { color: var(--amber); font-size: 16px; text-shadow: 0 0 10px rgba(255,210,87,.9), 0 1px 3px #000; }
+.dfloat-heal { color: #7dfca2; }
+.dfloat-shield { color: #8fd0ff; }
+.dfloat-death { color: #ff8a97; font-size: 18px; }
+.unit.swing .uport { animation: lunge .22s ease-out; }
+.unit.hit .uport { filter: brightness(2.2) saturate(.5); }
+.unit.dead { transition: opacity .4s, filter .4s, transform .4s; transform: scale(.7) rotate(12deg); }
+@keyframes lunge {
+  0% { transform: scale(1) translateY(0); }
+  45% { transform: scale(1.12) translateY(-5px); }
+  100% { transform: scale(1) translateY(0); }
+}
+.unit.team0 .uport { transition: box-shadow .15s; }
+.unit:hover .uport { box-shadow: inset 0 0 0 2px var(--amber), 0 0 12px rgba(255,210,87,.4); }
+
+/* ============ CAROUSEL (TFT round) ============ */
+.carousel-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.carousel-card {
+  position: relative; width: 150px; padding: 12px 8px 10px;
+  background: linear-gradient(180deg, #1b3050, #12233a);
+  border: 1px solid var(--ccost, var(--line));
+  border-bottom: 3px solid var(--ccost, var(--line));
+  border-radius: 8px; cursor: pointer; text-align: center;
+  transition: transform .1s, box-shadow .1s, border-color .1s;
+  animation: carFloat 2.4s ease-in-out infinite;
+}
+.carousel-card:nth-child(2n) { animation-delay: .3s; }
+.carousel-card:nth-child(3n) { animation-delay: .6s; }
+.carousel-card:hover { transform: translateY(-6px) scale(1.04); border-color: var(--gold); box-shadow: 0 10px 24px rgba(200,170,110,.3); animation-play-state: paused; }
+@keyframes carFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -4px; } }
+.carousel-card .cstar { color: var(--amber); font-size: 12px; }
+.carousel-card .cname { font-weight: 700; font-size: 13px; color: var(--ccost, var(--gold)); margin: 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carousel-card .ctraits { font-size: 10px; color: var(--dim); line-height: 1.4; }
+.carousel-card .ccost { position: absolute; top: 6px; right: 8px; font-size: 12px; font-weight: 700; color: var(--amber); }
+.car-item {
+  position: absolute; top: -10px; left: -8px; z-index: 2;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #2b2410; border: 1px solid var(--amber);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+  box-shadow: 0 0 8px rgba(255,210,87,.5);
+}
+
+/* ============ TFT polish ============ */
+.modal h2 {
+  font-variant: small-caps;
+  background: linear-gradient(180deg, #fff2d5, var(--gold-dim));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+h4 { font-variant: small-caps; letter-spacing: 2px; }
+.round-pill { font-variant: small-caps; letter-spacing: 1px; }
+#board {
+  box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 60px rgba(0,0,0,.45);
+  position: relative;
+}
+#board::after {
+  content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(240,230,210,.16), transparent);
+  pointer-events: none;
+}
+.shop-btns button[data-act="reroll"] span { display: inline-block; transition: transform .3s; }
+.shop-btns button[data-act="reroll"]:hover span { transform: rotate(-180deg); }
+.gold-box b { transition: color .2s; }

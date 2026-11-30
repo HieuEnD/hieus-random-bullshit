@@ -826,7 +826,7 @@
     const traitState = computeTraits(state);
     const mods = collectMods(state.chosenCores);
     const rng = new RNG((state.seed ^ ((state.roundIndex + 1) * 2654435761)) >>> 0);
-    const cb = { t: 0, fighters: [], events: [], winner: null, over: false, rng, kills: [0, 0],
+    const cb = { t: 0, fighters: [], events: [], floats: [], winner: null, over: false, rng, kills: [0, 0],
       stats: { 0: { dealt: 0, taken: 0, healed: 0, buffed: 0 }, 1: { dealt: 0, taken: 0, healed: 0, buffed: 0 } } };
     for (let i = 0; i < state.board.length; i++) {
       const u = state.board[i];
@@ -857,6 +857,12 @@
     state.phase = 'combat';
     log(state, '⚔️ Bắt đầu giao tranh vòng ' + roundKey(state.roundIndex));
     return { ok: true };
+  }
+
+  function pushFloat(cb, f, text, kind) {
+    if (!f) return;
+    cb.floats.push({ r: f.r, c: f.c, team: f.team, text: String(text), kind, born: cb.t });
+    if (cb.floats.length > 40) cb.floats.splice(0, cb.floats.length - 40);
   }
 
   function pushEvent(cb, msg) {
@@ -900,6 +906,8 @@
       target.shield -= absorbed;
       dmg -= absorbed;
     }
+    if (dmg > 0) pushFloat(cb, target, '-' + Math.round(dmg), target.hitT === cb.t ? 'crit' : 'dmg');
+    target.hitT = cb.t;
     target.hp -= dmg;
     if (attacker && attacker.lifesteal > 0 && attacker.alive) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + dmg * attacker.lifesteal);
@@ -907,6 +915,7 @@
     if (target.hp <= 0) {
       target.hp = 0;
       target.alive = false;
+      pushFloat(cb, target, '☠', 'death');
       pushEvent(cb, '💀 ' + target.name + ' gục ngã!');
       if (attacker && attacker.alive) {
         attacker.mana = Math.min(attacker.maxMana, attacker.mana + 20);
@@ -935,11 +944,14 @@
       return;
     }
     let dmg = phys(f.ad, target.armor);
-    if (f.crit > 0 && cb.rng.next() < f.crit) {
+    const isCrit = f.crit > 0 && cb.rng.next() < f.crit;
+    if (isCrit) {
       dmg *= 1.3;
       pushEvent(cb, '✨ ' + f.name + ' chí mạng!');
     }
+    f.swingT = cb.t;
     dealDamage(cb, f, target, dmg);
+    if (isCrit && target.hitT === cb.t) target.hitT = null; // keep normal color; crit handled via dmg amount
     if (f.maxMana < 9999) f.mana = Math.min(f.maxMana, f.mana + 10);
   }
 
@@ -985,11 +997,13 @@
       const heal = (150 + f.ap * skill.power) * pow;
       const beforeHp = target.hp;
       target.hp = Math.min(target.maxHp, target.hp + heal);
+      pushFloat(cb, target, '+' + Math.round(target.hp - beforeHp), 'heal');
       if (cb.stats) cb.stats[f.team].healed += Math.round(target.hp - beforeHp);
       pushEvent(cb, '💚 ' + target.name + ' hồi ' + Math.round(heal) + ' HP');
     } else if (skill.type === 'shield') {
       const sh = (150 + f.ap * skill.power) * pow;
       f.shield += sh;
+      pushFloat(cb, f, '✨' + Math.round(sh), 'shield');
       if (cb.stats) cb.stats[f.team].buffed += Math.round(sh);
       pushEvent(cb, '🛡 ' + f.name + ' nhận khiên ' + Math.round(sh));
     } else if (skill.type === 'buff') {
@@ -1012,6 +1026,7 @@
     const cb = state.combat;
     if (!cb || cb.over) return cb;
     cb.t += dt;
+    while (cb.floats.length && cb.t - cb.floats[0].born > 1.0) cb.floats.shift();
     if (!aliveOf(cb, 0).length || !aliveOf(cb, 1).length) {
       endCombat(cb);
       return cb;
@@ -1134,6 +1149,7 @@
     state.phase = 'planning';
     maybeStartCoreDraft(state);
     maybeEncounter(state);
+    maybeCarousel(state);
     return { ok: true, over: false };
   }
 
@@ -1251,6 +1267,46 @@
   ];
 
   const ENCOUNTER_ROUNDS = ['2-2', '3-3', '4-2', '5-3'];
+  const CAROUSEL_ROUNDS = ['2-4', '4-4'];
+
+  function maybeCarousel(state) {
+    const key = roundKey(state.roundIndex);
+    if (!CAROUSEL_ROUNDS.includes(key) || state.over || state.pendingCarousel) return;
+    const { stage } = roundOf(state.roundIndex);
+    const maxCost = Math.min(5, 1 + Math.floor(stage / 2));
+    const options = [], items = [];
+    const seen = new Set();
+    while (options.length < 6) {
+      const pool = UNITS.filter(u => u.cost <= maxCost && !seen.has(u.id + options.length));
+      const def = state.rng.pick(pool);
+      options.push(def.id);
+      items.push(state.rng.next() < 0.45 ? state.rng.pick(COMPONENTS).id : null);
+    }
+    state.pendingCarousel = { options, items, round: key };
+    log(state, '🌊 Vòng Carousel! Chọn 1 quân.');
+  }
+
+  function pickCarousel(state, i) {
+    if (state.over) return { ok: false, reason: 'game_over' };
+    if (!state.pendingCarousel) return { ok: false, reason: 'invalid' };
+    if (i < 0 || i >= state.pendingCarousel.options.length) return { ok: false, reason: 'invalid' };
+    const id = state.pendingCarousel.options[i];
+    const itemId = state.pendingCarousel.items[i];
+    const def = UNIT_MAP[id];
+    const idx = state.bench.findIndex(x => !x);
+    if (idx >= 0) {
+      const unit = { uid: nextUid(), id, star: 1, items: itemId ? [itemId] : [] };
+      state.bench[idx] = unit;
+      tryAutoCombine(state, unit, 'bench', idx);
+      log(state, '🌊 Carousel: chọn ' + def.name + (itemId ? ' + ' + ITEM_MAP[itemId].name : ''));
+      return { ok: true, unit, itemId };
+    }
+    const g = def.cost + (itemId ? 2 : 0);
+    state.gold += g;
+    state.pendingCarousel = null;
+    log(state, '🌊 Carousel: băng ghế đầy — nhận ' + g + ' vàng');
+    return { ok: true, gold: g };
+  }
 
   function maybeEncounter(state) {
     const key = roundKey(state.roundIndex);
@@ -1277,7 +1333,7 @@
     createGame, roundOf, roundKey, isPve, shopOdds,
     rollShop, rerollShop, buyXp, buyShopUnit, sellUnit, moveUnit,
     addItemToUnit, removeItemFromUnit, combineTray, combineOnUnit,
-    openChest, selectCore, skipCore, openOrb, ackEncounter, ORB_TYPES, ENCOUNTERS,
+    openChest, selectCore, skipCore, openOrb, ackEncounter, ORB_TYPES, ENCOUNTERS, pickCarousel,
     computeTraits, computeUnitStats, collectMods,
     startCombat, stepCombat, finishRound,
     benchCount, boardCount, allInstances, streakBonus, playerDamage

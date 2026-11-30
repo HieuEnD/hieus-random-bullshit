@@ -64,7 +64,7 @@
   }
 
   function modalBlocking() {
-    return !!(S.pendingCore || S.pendingEncounter || ui.orbReward || ui.forceChestModal || ui.forceResult);
+    return !!(S.pendingCore || S.pendingEncounter || S.pendingCarousel || ui.orbReward || ui.forceChestModal || ui.forceResult);
   }
 
   function tickPlanning() {
@@ -136,7 +136,7 @@
         '<div class="hud-item hp-box">❤ <div class="hpbar"><div class="hpfill" style="width:' + S.hp + '%"></div></div> <b>' + S.hp + '</b></div>' +
       '</div>' +
       '<div class="hud-center">' +
-        '<span class="round-pill">Vòng ' + stage + '-' + r + '</span>' +
+        '<span class="round-pill">' + (LT.isPve(S.roundIndex) ? '🐉' : '⚔') + ' Vòng ' + stage + '-' + r + '</span>' +
         '<span class="timer-pill" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
           (S.phase === 'combat' && S.combat ? Math.floor(S.combat.t) + 's' : PLAN_SECONDS + 's') + '</span>' +
         streak +
@@ -186,7 +186,10 @@
     const hpPct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
     const shPct = f.shield > 0 ? Math.min(100 - hpPct, Math.round(f.shield / f.maxHp * 100)) : 0;
     const manaPct = (f.maxMana && f.maxMana < 9999) ? Math.min(100, Math.round(f.mana / f.maxMana * 100)) : 0;
-    return '<div class="unit team' + f.team + (f.alive ? '' : ' dead') + '">' +
+    const cbT = (S.combat && S.combat.t) || 0;
+    const swinging = f.swingT !== undefined && cbT - f.swingT < 0.25 ? ' swing' : '';
+    const hit = f.hitT !== undefined && cbT - f.hitT < 0.2 ? ' hit' : '';
+    return '<div class="unit team' + f.team + swinging + hit + (f.alive ? '' : ' dead') + '">' +
       '<div class="ustar">' + '★'.repeat(f.star) + '</div>' +
       '<div class="uport"><span class="uname">' + esc(f.name.split(' (')[0]) + '</span></div>' +
       '<div class="uhpwrap">' +
@@ -205,6 +208,7 @@
         (f.team === 1 ? enemyMap : playerMap)[f.r * LT.BOARD_W + f.c] = f;
       }
     }
+    const cb = inCombat ? S.combat : null;
     let html = '<div class="board3d">';
     for (let row = 0; row < 8; row++) {
       html += '<div class="brow' + (row % 2 ? ' odd' : '') + (row < 4 ? ' enemy-half' : ' player-half') + '">';
@@ -212,7 +216,7 @@
         const key = row * LT.BOARD_W + col;
         if (row < 4) {
           const e = inCombat ? enemyMap[key] : null;
-          html += '<div class="cell hex' + (e ? '' : ' enemy-zone') + '">' + (e ? fighterChip(e) : '') + '</div>';
+          html += '<div class="cell hex' + (e ? '' : ' enemy-zone') + '">' + (e ? fighterChip(e) + floatsHtml(cb, e) : '') + '</div>';
           continue;
         }
         const idx = (row - 4) * LT.BOARD_W + col;
@@ -220,7 +224,7 @@
         const f = inCombat ? playerMap[key] : null;
         const selCls = (ui.sel && ui.sel.type === 'unit' && ui.sel.zone === 'board' && ui.sel.idx === idx) ? ' sel' : '';
         if (inCombat && f) {
-          html += '<div class="cell hex">' + fighterChip(f) + '</div>';
+          html += '<div class="cell hex">' + fighterChip(f) + floatsHtml(cb, f) + '</div>';
         } else if (unit) {
           html += '<div class="cell hex' + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '">' +
             unitChip(unit, 0, { zone: 'board', idx }) + '</div>';
@@ -233,6 +237,22 @@
     }
     html += '</div>';
     $('board').innerHTML = html;
+  }
+
+  function floatsHtml(cb, f) {
+    if (!cb || !cb.floats || !f) return '';
+    const now = cb.t;
+    const mine = cb.floats.filter(fl => fl.r === f.r && fl.c === f.c);
+    return mine.map(fl => {
+      const prog = Math.min(1, (now - fl.born) / 1.0);
+      if (prog >= 1) return '';
+      const cls = fl.kind === 'death' ? 'dfloat-death' :
+        fl.kind === 'heal' ? 'dfloat-heal' :
+        fl.kind === 'shield' ? 'dfloat-shield' :
+        fl.kind === 'crit' ? 'dfloat-crit' : 'dfloat-dmg';
+      return '<span class="dfloat ' + cls + '" style="transform:translateY(-' + Math.round(prog * 34) + 'px);opacity:' + (1 - prog).toFixed(2) + '">' +
+        esc(fl.text) + '</span>';
+    }).join('');
   }
 
   function renderBench() {
@@ -415,10 +435,27 @@
     if (S.over) { renderGameOverModal(); return; }
     if (S.pendingCore) { renderCoreModal(); return; }
     if (S.pendingEncounter) { renderEncounterModal(); return; }
+    if (S.pendingCarousel) { renderCarouselModal(); return; }
     if (ui.orbReward) { renderOrbModal(); return; }
     if (ui.forceChestModal) { renderChestModal(); return; }
     if (ui.forceResult) { renderResultModal(); return; }
     closeModal();
+  }
+
+  function renderCarouselModal() {
+    const pc = S.pendingCarousel;
+    const cards = pc.options.map((id, i) => {
+      const def = LT.UNIT_MAP[id];
+      const item = pc.items[i] ? LT.ITEM_MAP[pc.items[i]] : null;
+      return '<div class="carousel-card" style="--ccost:' + COST_COLORS[def.cost] + '" data-act="carouselPick" data-i="' + i + '">' +
+        (item ? '<span class="car-item" title="' + esc(item.name) + '">' + item.icon + '</span>' : '') +
+        '<div class="cstar">★</div><div class="cname">' + esc(def.name.split(' (')[0]) + '</div>' +
+        '<div class="ctraits">' + esc(def.sin) + ' · ' + def.traits.map(t2 => esc(LT.FACTIONS[t2].name.split(' ')[0])).join(', ') + '</div>' +
+        '<span class="ccost">' + def.cost + '🪙</span></div>';
+    }).join('');
+    openModal('<h2>🌊 VÒNG CAROUSEL</h2>' +
+      '<div class="modal-sub">Chọn 1 trong 6 quân đứng trên vòng trận — một số có kèm trang bị!</div>' +
+      '<div class="carousel-grid">' + cards + '</div>');
   }
 
   function renderEncounterModal() {
@@ -573,6 +610,13 @@
     else if (act === 'coreSkip') {
       if (!fail(LT.skipCore(S))) { closeModal(); render(); }
     }
+    else if (act === 'carouselPick') {
+      const res = LT.pickCarousel(S, +t.dataset.i);
+      if (fail(res)) return;
+      closeModal();
+      render();
+      toast(res.gold ? '🌊 Nhận ' + res.gold + ' vàng (băng ghế đầy)!' : '🌊 Đã chọn quân từ Carousel!', true);
+    }
     else if (act === 'encAck') {
       if (!fail(LT.ackEncounter(S))) { closeModal(); render(); startPlanning(); toast('Kì ngộ đã áp dụng cho vòng này!', true); }
     }
@@ -600,7 +644,7 @@
       renderStatsPanel();
       return;
     }
-    if (S.over || S.pendingCore || S.pendingEncounter || S.phase === 'combat') return;
+    if (S.over || S.pendingCore || S.pendingEncounter || S.pendingCarousel || S.phase === 'combat') return;
     if (k === 'd') { if (!fail(LT.rerollShop(S))) render(); }
     else if (k === 'f') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
     else if (k === 'e') onSellClick();
@@ -710,7 +754,7 @@
   function initDrag() {
     document.addEventListener('pointerdown', (ev) => {
       if (ui.dragSuppressClick) return;
-      if (!S || S.phase !== 'planning' || S.over || S.pendingCore || S.pendingEncounter) return;
+      if (!S || S.phase !== 'planning' || S.over || S.pendingCore || S.pendingEncounter || S.pendingCarousel) return;
       const t = ev.target.closest('[data-act="cell"]');
       if (!t) return;
       const zone = t.dataset.zone, idx = +t.dataset.idx;
