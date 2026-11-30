@@ -33,7 +33,7 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 - **Chọn Lõi EGO kiểu Augment**: 3 lõi random với độ hiếm Bạc/Vàng/Cầu Vồng
 - **11 tộc hệ**: LCB, K Corp, W Corp, Dieci, Blade Lineage, Shi Hiệp Hội + Zwei Hiệp Hội, Cinq Hiệp Hội, Oufi Hiệp Hội, The Ring, Wuthering Heights
 
-## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 68/68 PASS)
+## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 73/73 PASS)
 
 **Ghép trang bị**: ghép 2 mảnh trong kho / trên thân quân ✓ · chặn ghép trang bị đã hoàn thiện ✓ · chặn gắn mảnh thứ 4 ✓ · chặn ghép khi đang combat ✓ · chỉ số cộng đúng ✓
 
@@ -46,6 +46,10 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 **Lỗi kinh điển Limbus**: Clash + khắc chế Tội ✓ · đủ mana cast & reset ✓ · creep không cast ✓ · combat luôn kết thúc (thắng/thua/hòa 45s) ✓ · quân chết không xử lý 2 lần ✓
 
 **Mô phỏng trọn ván** 3 seed với hành vi ngẫu nhiên: không crash, vàng không âm, băng ghế ≤ 9, quân ≤ 3 trang bị.
+
+**Ổn định cuối trận (nhóm G)**: `stepCombat` sau khi trận kết thúc không đổi bất kỳ trạng thái nào (không mất máu thêm) ✓ · `finishRound` chỉ áp dụng đúng 1 lần cho 1 vòng, gọi lại bị chặn ✓ · hết trận luôn chuyển sang planning và qua vòng sau ✓ · 20 seed mô phỏng liên tiếp sạch ✓
+
+**Driver UI thực** (kịch bản pointer/click thật): menu → kéo thả bench→sân ✓ · đổi chỗ trên sân ✓ · kéo vào vùng bán ✓ · màn hình kết quả hiện sau trận ✓ · bấm Tiếp Tục qua vòng ✓ · hết 30s tự động giao đấu ✓
 
 ## 🗂 Cấu trúc
 

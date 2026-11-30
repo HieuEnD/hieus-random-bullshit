@@ -12,7 +12,7 @@
   const PLAN_SECONDS = 30;
 
   let S = null;
-  const ui = { sel: null, combineMode: false, combatTimer: null,
+  const ui = { sel: null, combineMode: false, combatTimer: null, finishPending: false,
     statsOpen: false, lastStats: null, planDeadline: 0, planTick: null,
     drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null };
 
@@ -69,6 +69,11 @@
 
   function tickPlanning() {
     if (!S || S.over) { stopPlanning(); return; }
+    if (S.phase === 'combat' && S.combat && S.combat.over) {
+      stopCombatLoop();
+      finishRoundFlow();
+      return;
+    }
     if (S.phase !== 'planning') return;
     if (modalBlocking()) { ui.planDeadline += 250; updateTimerText(PLAN_SECONDS); return; }
     const left = Math.max(0, (ui.planDeadline - Date.now()) / 1000);
@@ -547,6 +552,35 @@
       '<div class="modal-actions"><button data-act="restart" class="primary">↻ Chơi Lại</button></div>');
   }
 
+  function finishRoundFlow() {
+    if (ui.finishPending) return;
+    ui.finishPending = true;
+    setTimeout(() => {
+      ui.finishPending = false;
+      if (!S || !S.combat || !S.combat.over) return;
+      try {
+        const orbBefore = S.orbs.length;
+        const fr = LT.finishRound(S);
+        if (fail(fr)) { render(); return; }
+        if (S.orbs.length > orbBefore) {
+          const o = S.orbs[S.orbs.length - 1];
+          const t = LT.ORB_TYPES[o.type] || LT.ORB_TYPES.blue;
+          toast(t.icon + ' ' + t.name + ' rơi ra — nhấn vào quả cầu ở dưới để mở quà!', true);
+        }
+        ui.forceResult = true;
+        render();
+        startPlanning();
+        if (!S.over) {
+          const nk = LT.roundKey(S.roundIndex);
+          setTimeout(() => { toast('— VÒNG ' + nk + (LT.isPve(S.roundIndex) ? ' 🐉 ĐÁNH QUÁI —' : ' ⚔ ĐẤU VỚI ĐỐI THỦ —'), true); }, 1000);
+        }
+      } catch (e) {
+        if (window.console && window.console.error) window.console.error('finishRoundFlow error:', e);
+        try { render(); } catch (e2) {}
+      }
+    }, 900);
+  }
+
   function startCombatFlow() {
     const res = LT.startCombat(S);
     if (fail(res)) return;
@@ -556,30 +590,19 @@
     stopPlanning();
     let steps = 0;
     ui.combatTimer = setInterval(() => {
-      LT.stepCombat(S, 0.25);
-      if (S.combat && S.combat.stats) ui.lastStats = S.combat.stats;
-      render();
+      try {
+        LT.stepCombat(S, 0.25);
+        if (S.combat && S.combat.stats) ui.lastStats = S.combat.stats;
+      } catch (e) {
+        if (window.console && window.console.error) window.console.error('stepCombat error:', e);
+      }
       if (!S.combat || S.combat.over) {
         stopCombatLoop();
-        setTimeout(() => {
-          const orbBefore = S.orbs.length;
-          const roundBefore = S.roundIndex;
-          const fr = LT.finishRound(S);
-          if (fail(fr)) { render(); return; }
-          if (S.orbs.length > orbBefore) {
-            const o = S.orbs[S.orbs.length - 1];
-            const t = LT.ORB_TYPES[o.type] || LT.ORB_TYPES.blue;
-            toast(t.icon + ' ' + t.name + ' rơi ra — nhấn vào quả cầu ở dưới để mở quà!', true);
-          }
-          ui.forceResult = true;
-          render();
-          startPlanning();
-          if (!S.over) {
-            const nk = LT.roundKey(S.roundIndex);
-            setTimeout(() => { toast('— VÒNG ' + nk + (LT.isPve(S.roundIndex) ? ' 🐉 ĐÁNH QUÁI —' : ' ⚔ ĐẤU VỚI ĐỐI THỦ —'), true); }, 1000);
-          }
-        }, 900);
+        try { render(); } catch (e) {}
+        finishRoundFlow();
+        return;
       }
+      try { render(); } catch (e) {}
       if (++steps > 250) stopCombatLoop();
     }, 250);
   }
@@ -768,6 +791,7 @@
   function initDrag() {
     document.addEventListener('pointerdown', (ev) => {
       if (ui.dragSuppressClick) return;
+      if (ev.preventDefault) ev.preventDefault();
       if (!S || S.phase !== 'planning' || S.over || S.pendingCore || S.pendingEncounter || S.pendingCarousel) return;
       const t = ev.target.closest('[data-act="cell"]');
       if (!t) return;
@@ -812,6 +836,13 @@
         render();
       }
     });
+    document.addEventListener('pointercancel', () => {
+      if (!ui.drag) return;
+      ui.drag = null;
+      removeGhost();
+      setDropTarget(null);
+    });
+    document.addEventListener('dragstart', (ev) => { ev.preventDefault(); });
   }
 
   function showGhost(name, x, y) {
@@ -837,6 +868,7 @@
   function setDropTarget(target) {
     if (ui.dropEl && ui.dropEl.el) ui.dropEl.el.classList.remove('drag-over');
     ui.dropEl = target;
+    if (ui.drag) ui.drag.target = target;
     if (target && target.el) target.el.classList.add('drag-over');
     const sz = document.getElementById('sellZone');
     if (sz) sz.className = target && target.sell ? 'active' : '';

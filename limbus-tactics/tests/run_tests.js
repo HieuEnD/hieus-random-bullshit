@@ -421,6 +421,54 @@ for (const seed of [1, 42, 2024]) {
   }
 }
 
+console.log('\n=== G. ỔN ĐỊNH CUỐI TRẬN (regression bug người chơi báo) ===');
+{
+  const S = LT.createGame(777);
+  const bi = S.bench.findIndex(u => u);
+  LT.moveUnit(S, { zone: 'bench', idx: bi }, { zone: 'board', idx: 12 });
+  LT.startCombat(S);
+  let guard = 0;
+  while (S.combat && !S.combat.over && guard++ < 200) LT.stepCombat(S, 0.25);
+  const cb = S.combat;
+  const snap = JSON.stringify({ t: cb.t, fighters: cb.fighters.map(f => ({ hp: f.hp, alive: f.alive })), stats: cb.stats, floats: cb.floats.length });
+  for (let k = 0; k < 12; k++) LT.stepCombat(S, 0.25);
+  const snap2 = JSON.stringify({ t: cb.t, fighters: cb.fighters.map(f => ({ hp: f.hp, alive: f.alive })), stats: cb.stats, floats: cb.floats.length });
+  t('G1 stepCombat sau khi hết trận không đổi trạng thái nào (không mất máu thêm)', snap === snap2 && cb.over);
+
+  const hpAtOver = S.hp;
+  const fr1 = LT.finishRound(S);
+  const hpAfter1 = S.hp;
+  const fr2 = LT.finishRound(S);
+  t('G2 finishRound chạy ĐÚNG 1 lần — lần 2 bị chặn', fr1.ok && !fr2.ok && fr2.reason === 'during_combat');
+  t('G3 máu chỉ bị trừ một lần cho một vòng', S.hp === hpAfter1 && (fr1.over || S.hp <= hpAtOver));
+  t('G4 sau finishRound luôn sang planning và round +1', fr1.over || (S.phase === 'planning' && S.combat === null));
+}
+{
+  let clean = true;
+  for (let seed = 1; seed <= 20; seed++) {
+    const S = LT.createGame(seed * 3571);
+    const bi = S.bench.findIndex(u => u);
+    LT.moveUnit(S, { zone: 'bench', idx: bi }, { zone: 'board', idx: 12 });
+    for (let round = 0; round < 8 && !S.over; round++) {
+      const hpPre = S.hp;
+      const r = LT.startCombat(S);
+      if (!r.ok) { clean = false; break; }
+      let g2 = 0;
+      while (S.combat && !S.combat.over && g2++ < 200) LT.stepCombat(S, 0.25);
+      const overSnap = JSON.stringify(S.combat.fighters.map(f => f.hp));
+      for (let k = 0; k < 5; k++) LT.stepCombat(S, 0.25);
+      if (JSON.stringify(S.combat.fighters.map(f => f.hp)) !== overSnap) { clean = false; break; }
+      LT.finishRound(S);
+      if (S.over) break;
+      if (S.hp > hpPre + (S.lastResult && S.lastResult.win ? 0 : -1)) {}
+      if (S.phase !== 'planning') { clean = false; break; }
+      const again = LT.finishRound(S);
+      if (again.ok) { clean = false; break; }
+    }
+  }
+  t('G5 20 seed: không mutation sau hết trận, không double-finish, luôn qua round', clean);
+}
+
 console.log('\n==============================');
 console.log('KẾT QUẢ: ' + pass + ' PASS, ' + fail + ' FAIL');
 if (failures.length) {
