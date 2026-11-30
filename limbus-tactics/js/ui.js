@@ -6,7 +6,7 @@
     'Thịnh Nộ': '#ff4d5e', 'Dục Vọng': '#ff8ad4', 'Lười Biếng': '#e8d44d',
     'Tham Ăn': '#7ce85c', 'U Sầu': '#5cc8e8', 'Kiêu Ngạo': '#4d6bff', 'Đố Kỵ': '#c84dff'
   };
-  const COST_COLORS = { 1: '#9a8fb8', 2: '#5dd97c', 3: '#6aa6ff', 4: '#c84dff', 5: '#ffd257' };
+  const COST_COLORS = { 1: '#8a97a8', 2: '#38c463', 3: '#3193d6', 4: '#c44fd4', 5: '#f5c542' };
   const TIER_STYLE = { 1: 'tier-bronze', 2: 'tier-silver', 3: 'tier-gold' };
   const AUGMENT_TIER = { silver: { cls: 'aug-silver', label: 'BẠC' }, gold: { cls: 'aug-gold', label: 'VÀNG' }, prismatic: { cls: 'aug-prismatic', label: 'CẦU VỒNG' } };
   const PLAN_SECONDS = 30;
@@ -133,22 +133,17 @@
         (S.streak.type === 'win' ? '🔥 ' : '🌧 ') + S.streak.count + '</span>' : '';
     $('hud').innerHTML =
       '<div class="hud-left">' +
-        '<div class="hud-item level-box" title="Cấp độ — mua XP để lên cấp, mỗi cấp +1 ô sân">' +
-          '<span class="lv-num">' + S.level + '</span>' +
-          '<div class="lv-info"><b>Cấp ' + S.level + '</b>' +
-          (need ? '<div class="xpbar"><div class="xpfill" style="width:' + xpPct + '%"></div></div><small>' + S.xp + '/' + need + ' XP</small>' : '<small>(TỐI ĐA)</small>') +
-          '</div></div>' +
-        '<div class="hud-item hp-box">❤ <div class="hpbar"><div class="hpfill" style="width:' + S.hp + '%"></div></div> <b>' + S.hp + '</b></div>' +
+        '<div class="hud-item hp-box" title="Máu người chơi — về 0 là bị loại">❤ <div class="hpbar"><div class="hpfill" style="width:' + S.hp + '%"></div></div> <b>' + S.hp + '</b></div>' +
+        streak +
+        (S.chests > 0 ? '<span class="hud-item chest-count" title="Hòm quà chờ mở">🎁 x' + S.chests + '</span>' : '') +
       '</div>' +
       '<div class="hud-center">' +
         '<span class="round-pill">' + (LT.isPve(S.roundIndex) ? '🐉' : '⚔') + ' Vòng ' + stage + '-' + r + '</span>' +
         '<span class="timer-pill" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
           (S.phase === 'combat' && S.combat ? Math.floor(S.combat.t) + 's' : PLAN_SECONDS + 's') + '</span>' +
-        streak +
       '</div>' +
       '<div class="hud-right">' +
-        (S.roundMods && S.roundMods.freeRolls > 0 ? '<span class="hud-item free-rolls" title="Roll miễn phí còn lại (kì ngộ Phúc Lành)">✨ Roll x' + S.roundMods.freeRolls + '</span>' : '') +
-        (S.chests > 0 ? '<span class="hud-item chest-count" title="Hòm quà chờ mở">🎁 x' + S.chests + '</span>' : '') +
+        (S.roundMods && S.roundMods.freeRolls > 0 ? '<span class="hud-item free-rolls" title="Roll miễn phí còn lại (kỳ ngộ Phúc Lành)">✨ Roll x' + S.roundMods.freeRolls + '</span>' : '') +
         '<span class="hud-item gold-box" title="Thu nhập vòng tới">🪙 <b>' + S.gold + '</b>' +
           '<span class="income-preview">(+' + incomePreview() + ')</span></span>' +
       '</div>';
@@ -167,6 +162,7 @@
       const cls = act ? ' active ' + (TIER_STYLE[act.tier] || '') : '';
       const goal = nextBp ? ' <span class="trait-goal">' + n + '/' + nextBp + '</span>' : ' <span class="trait-goal">✓ ' + n + '</span>';
       rows.push('<div class="trait-row' + cls + '" title="' + esc(def.effect) + '">' +
+        '<span class="trait-hex">' + esc(def.name.charAt(0)) + '</span>' +
         '<span class="trait-name">' + esc(def.name) + '</span>' + goal + '</div>');
     }
     rows.sort((a, b) => (b.includes('active') ? 1 : 0) - (a.includes('active') ? 1 : 0));
@@ -286,6 +282,7 @@
       const def = LT.UNIT_MAP[id];
       const locked = S.roundIndex === 0 ? ' locked' : '';
       cards += '<div class="shop-card' + locked + '" style="--ccost:' + COST_COLORS[def.cost] + '" data-act="shop" data-slot="' + i + '" title="' + esc(def.skill.name + ': ' + def.skill.desc) + '">' +
+        '<div class="cport" style="color:' + COST_COLORS[def.cost] + '">' + esc(def.name.charAt(0)) + '</div>' +
         '<div class="cname">' + esc(def.name.split(' (')[0]) + '</div>' +
         '<div class="ctraits">' + esc(def.sin) + ' · ' + def.traits.map(t => esc(LT.FACTIONS[t].name.split(' ')[0])).join(', ') +
         ' · ' + def.classes.map(c => esc(LT.CLASSES[c].name)).join(', ') + '</div>' +
