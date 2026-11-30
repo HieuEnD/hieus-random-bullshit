@@ -205,7 +205,6 @@
     const enemyMap = {}, playerMap = {};
     if (inCombat) {
       for (const f of S.combat.fighters) {
-        if (!f.alive && !S.combat.over) continue;
         (f.team === 1 ? enemyMap : playerMap)[f.r * LT.BOARD_W + f.c] = f;
       }
     }

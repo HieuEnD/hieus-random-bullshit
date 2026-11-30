@@ -20,7 +20,7 @@
   --text: #dfe8f2;
   --text-dim: #8aa1b8;
   --hexw: clamp(44px, 6.4vw, 66px);
-  --hexh: calc(var(--hexw) * 0.86);
+  --hexh: calc(var(--hexw) * 0.92);
   font-size: 15px;
 }
 
@@ -205,15 +205,15 @@ button { font-family: inherit; cursor: pointer; }
 #board { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
 .board3d {
   position: relative;
-  padding: 14px 22px 18px;
+  padding: 14px 24px 16px;
   border-radius: 10px;
   background:
-    radial-gradient(75% 90% at 50% 45%, rgba(18, 58, 82, .55) 0%, rgba(8, 24, 42, .65) 55%, rgba(4, 12, 22, .8) 100%),
-    linear-gradient(180deg, #0a1c30, #071426);
+    radial-gradient(75% 90% at 50% 45%, rgba(20, 66, 50, .5) 0%, rgba(8, 28, 34, .7) 55%, rgba(4, 12, 22, .85) 100%),
+    linear-gradient(180deg, #0a1e28, #071422);
   border: 1px solid var(--gold-dim);
   box-shadow:
     inset 0 0 40px rgba(0, 0, 0, .65),
-    inset 0 0 120px rgba(10, 200, 185, .05),
+    inset 0 0 120px rgba(46, 203, 138, .04),
     0 6px 26px rgba(0, 0, 0, .6);
 }
 .board3d::before {
@@ -227,35 +227,43 @@ button { font-family: inherit; cursor: pointer; }
 .brow.odd { margin-left: calc(var(--hexw) / 2); }
 .cell.hex {
   width: var(--hexw); height: var(--hexh);
-  margin: 0 1.5px;
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  background: linear-gradient(180deg, #123049, #0c2238);
   cursor: pointer;
 }
-.brow.enemy-half .cell.hex { background: linear-gradient(180deg, #2a1830, #1b0f22); }
-.cell.hex::after {
+.cell.hex::before {
   content: '';
-  position: absolute; inset: 1px;
+  position: absolute; inset: 0 2px;
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  background: linear-gradient(180deg, rgba(16, 40, 62, .35), rgba(8, 20, 34, .45));
-  pointer-events: none;
+  background: linear-gradient(180deg, #1d5947, #133c30);
+  box-shadow: inset 0 0 0 1px rgba(110, 210, 150, .22);
+  transition: background .12s;
 }
-.cell.hex.highlight { background: linear-gradient(180deg, #145a6e, #0c3a4a); }
-.cell.hex.highlight::after { background: rgba(10, 200, 185, .14); }
-.cell.hex.sel::after {
-  background: rgba(240, 200, 110, .16);
-  box-shadow: inset 0 0 14px rgba(240, 200, 110, .55);
+.brow.enemy-half .cell.hex::before {
+  background: linear-gradient(180deg, #14333a, #0d242c);
+  box-shadow: inset 0 0 0 1px rgba(110, 210, 150, .14);
 }
-.brow.player-half .cell.hex:hover::after { background: rgba(10, 200, 185, .12); }
-.cell.hex.drag-over { background: linear-gradient(180deg, #1a7a8a, #0e4a5a); }
+.cell.hex.highlight::before {
+  background: linear-gradient(180deg, #2a7a5a, #1a5240);
+  box-shadow: inset 0 0 0 2px rgba(140, 255, 180, .45);
+}
+.cell.hex.sel::before {
+  background: linear-gradient(180deg, #8a6d2f, #5c451c);
+  box-shadow: inset 0 0 0 2px var(--gold-hi), 0 0 12px rgba(240, 200, 110, .4);
+}
+.brow.player-half .cell.hex:hover::before {
+  background: linear-gradient(180deg, #257050, #174a3a);
+}
+.cell.hex.drag-over::before {
+  background: linear-gradient(180deg, #2a8a66, #1a5a46);
+  box-shadow: inset 0 0 0 2px rgba(140, 255, 180, .6);
+}
 
 /* ================= UNITS ================= */
 .unit {
   position: relative;
-  width: calc(var(--hexw) * .78);
-  height: calc(var(--hexh) * .74);
+  width: calc(var(--hexw) * .8);
+  height: calc(var(--hexh) * .76);
   z-index: 2;
 }
 .uport {
@@ -266,28 +274,30 @@ button { font-family: inherit; cursor: pointer; }
     radial-gradient(circle at 35% 28%, #2c517a 0%, #16304e 55%, #0c1c30 100%);
   border: 2px solid var(--ccost, #8a97a8);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .55), 0 0 6px rgba(0, 0, 0, .4);
-  overflow: hidden;
+  overflow: visible;
 }
 .uname {
   font-size: clamp(8px, 1vw, 11px);
   font-weight: 700;
   color: var(--gold-hi);
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .9);
   text-align: center;
   line-height: 1.05;
-  padding: 0 2px;
+  padding: 0 3px;
+  max-height: 100%;
+  overflow: hidden;
 }
 .ustar {
-  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
   font-size: 9px; color: #ffd257; text-shadow: 0 0 4px rgba(255, 210, 87, .7), 0 1px 2px #000;
   white-space: nowrap; z-index: 3; letter-spacing: -1px;
 }
 .uitems {
-  position: absolute; top: -8px; left: -4px;
+  position: absolute; top: -9px; left: -5px;
   display: flex; gap: 1px; z-index: 3;
 }
 .item-dot {
-  width: 14px; height: 14px;
+  width: 15px; height: 15px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 9px;
   background: #0b1928;
@@ -299,7 +309,7 @@ button { font-family: inherit; cursor: pointer; }
 .team1 .uport { background: radial-gradient(circle at 35% 28%, #7a3040 0%, #4e1a28 55%, #30101a 100%); }
 .team1 .uname { color: #ffb9c4; }
 
-.uhpwrap { position: absolute; left: 50%; transform: translateX(-50%); bottom: -7px; width: 112%; }
+.uhpwrap { position: absolute; left: 50%; transform: translateX(-50%); bottom: -8px; width: 114%; z-index: 3; }
 .uhpbar {
   height: 5px; border-radius: 2px; overflow: hidden;
   background: #0a121e;
@@ -318,8 +328,8 @@ button { font-family: inherit; cursor: pointer; }
 }
 .umanafill { height: 100%; background: linear-gradient(90deg, #2565c8, #55b0ff); box-shadow: 0 0 5px rgba(80, 170, 255, .6); }
 
-.unit.dead { filter: grayscale(1) brightness(.45); }
-.unit.dead .uport { border-color: #444; }
+.unit.dead { opacity: .45; filter: grayscale(1) brightness(.6); }
+.unit.dead .uport { border-color: #3a4a5a; }
 .unit.swing { animation: unitSwing .22s ease; }
 @keyframes unitSwing {
   0% { transform: translate(0, 0); }
@@ -334,7 +344,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---- Damage floats ---- */
 .dfloat {
-  position: absolute; left: 50%; top: 6px;
+  position: absolute; left: 50%; top: 2px;
   z-index: 6; pointer-events: none;
   font-size: 12px; font-weight: 800;
   text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .8);
