@@ -469,6 +469,31 @@ console.log('\n=== G. ỔN ĐỊNH CUỐI TRẬN (regression bug người chơi 
   t('G5 20 seed: không mutation sau hết trận, không double-finish, luôn qua round', clean);
 }
 
+console.log('\n=== H. HIỆU ỨNG 3★ 5-COST + MANA CUỐI TRẬN ===');
+
+{
+  const SH = LT.createGame(77);
+  SH.board[0] = { uid: 'lx', id: 'faust_5', star: 3, items: [] };
+  LT.startCombat(SH);
+  const fx = SH.combat.fighters.find(x => x.team === 0);
+  t('H1 quân 5-cost 3★ mang cost=5 vào trận', fx && fx.cost === 5 && fx.star === 3);
+  const en = SH.combat.fighters.find(x => x.team === 1);
+  if (en) { en.hp = 999999; en.maxHp = 999999; }
+  let steps = 0;
+  while (SH.combat && !SH.combat.over && steps++ < 400) LT.stepCombat(SH, 0.2);
+  t('H2 cast 3★ 5-cost sinh hiệu ứng TUYỆT CHIÊU (ultT + event)', SH.combat.ultT !== undefined && SH.combat.events.some(e => e.includes('TUYỆT CHIÊU')));
+
+  const SH2 = LT.createGame(78);
+  SH2.board[0] = { uid: 'ly', id: 'meursault_3', star: 1, items: [] };
+  LT.startCombat(SH2);
+  let steps2 = 0;
+  while (SH2.combat && !SH2.combat.over && steps2++ < 400) LT.stepCombat(SH2, 0.2);
+  t('H3 hết trận: mana tất cả quân về 0 (không kết mana)', SH2.combat.fighters.every(x => x.mana === 0));
+
+  const d2 = LT.playerDamage([{ star: 2 }], 2);
+  t('H4 damage người chơi: 1 quân 2★ ở stage 2 = base 2 + 2 = 4', d2 === 4);
+}
+
 console.log('\n==============================');
 console.log('KẾT QUẢ: ' + pass + ' PASS, ' + fail + ' FAIL');
 if (failures.length) {

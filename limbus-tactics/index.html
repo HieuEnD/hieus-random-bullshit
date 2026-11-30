@@ -30,6 +30,29 @@
   <div id="banner"></div>
   <div id="modalRoot"></div>
   <div id="menuRoot"></div>
+  <div id="mpScreen" class="hidden">
+    <div class="lobby-box">
+      <div class="menu-art">🌐</div>
+      <h1 class="menu-title">MULTIPLAYER</h1>
+      <div class="menu-sub">Chơi cùng bạn bè — mỗi người 1 máy, lobby đấu với board thật của nhau</div>
+      <div class="mp-form">
+        <label>Địa chỉ server:</label>
+        <input id="mpUrl" value="ws://localhost:8080" spellcheck="false">
+        <label>Tên của bạn:</label>
+        <input id="mpName" maxlength="16" spellcheck="false">
+        <div class="mp-btnrow">
+          <button data-act="mpCreate" class="primary">TẠO PHÒNG</button>
+          <input id="mpCode" maxlength="4" placeholder="MÃ" class="mp-code-input">
+          <button data-act="mpJoin">VÀO PHÒNG</button>
+        </div>
+      </div>
+      <div id="mpStatus"></div>
+      <div id="mpRoom"></div>
+      <div id="mpPlayers"></div>
+      <button id="mpStartBtn" data-act="mpStart" class="primary hidden">▶ BẮT ĐẦU ĐẤU</button>
+      <button data-act="mpBack">← Quay lại</button>
+    </div>
+  </div>
   <div id="lobbyScreen" class="hidden">
     <div class="lobby-box">
       <div class="menu-art">⚔</div>
@@ -41,6 +64,7 @@
   </div>
 </div>
 <script src="js/game.js"></script>
+<script src="js/net.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

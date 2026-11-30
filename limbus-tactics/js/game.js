@@ -804,15 +804,16 @@
         const am = star === 1 ? 1 : star === 2 ? 1.5 : 2.4;
         const idx = slots[i];
         const hp = Math.round(def.hp * sm * scale);
+        const ult3 = def.cost === 5 && star === 3;
         return makeFighter({
           uid: 'e' + i, name: def.name, star, team: 1,
           r: Math.floor(idx / BOARD_W), c: idx % BOARD_W,
-          hp, maxHp: hp,
-          ad: Math.round(def.ad * am * scale),
-          ap: Math.round(def.ap * am * scale),
+          hp: ult3 ? Math.round(hp * 1.15) : hp, maxHp: ult3 ? Math.round(hp * 1.15) : hp,
+          ad: Math.round(def.ad * am * scale * (ult3 ? 1.15 : 1)),
+          ap: Math.round(def.ap * am * scale * (ult3 ? 1.15 : 1)),
           as: def.as, range: def.range,
           armor: 20, mr: 20, maxMana: def.mana,
-          skill: def.skill, sin: def.sin
+          skill: def.skill, sin: def.sin, cost: def.cost || 1
         });
       }).filter(Boolean);
     }
@@ -849,7 +850,7 @@
         ap: Math.round(def.ap * am * scale),
         as: def.as, range: def.range,
         armor: 20, mr: 20, maxMana: def.mana,
-        skill: def.skill, sin: def.sin
+        skill: def.skill, sin: def.sin, cost: def.cost || 1
       }));
     }
     return fighters;
@@ -868,13 +869,14 @@
       if (!u) continue;
       const def = UNIT_MAP[u.id];
       const st = computeUnitStats(u, traitState, mods);
+      if (def.cost === 5 && u.star === 3) { st.skillPow += 0.35; st.hp = Math.round(st.hp * 1.15); st.ad = Math.round(st.ad * 1.15); st.ap = Math.round(st.ap * 1.15); }
       cb.fighters.push(makeFighter({
         uid: u.uid, name: def.name, star: u.star, team: 0,
         r: PLAYER_ROWS + Math.floor(i / BOARD_W), c: i % BOARD_W,
         hp: st.hp, maxHp: st.hp, ad: st.ad, ap: st.ap, as: st.as, range: st.range,
         armor: st.armor, mr: st.mr, mana: st.manaStart, maxMana: st.maxMana,
         lifesteal: st.lifesteal, crit: st.crit, skillPow: st.skillPow, regen: st.regen,
-        skill: def.skill, sin: def.sin,
+        skill: def.skill, sin: def.sin, cost: def.cost || 1,
         clashBonus: mods.clashBonus || 0
       }));
     }
@@ -1003,6 +1005,11 @@
     const allies = cb.fighters.filter(x => x.alive && x.team === f.team);
     if (!enemies.length) return;
     pushEvent(cb, '🌟 ' + f.name + ' kích hoạt EGO: ' + skill.name + '!');
+    if (f.star === 3 && f.cost === 5) {
+      pushEvent(cb, '👑 ' + f.name + ' — TUYỆT CHIÊU 3★ 5-COST! Sát thương khủng khiếp!');
+      pushFloat(cb, f, '✨ TUYỆT CHIÊU ✨', 'ult');
+      cb.ultT = cb.t;
+    }
     if (skill.type === 'nuke') {
       let target = enemies[0], bestRatio = Infinity;
       for (const e of enemies) {
@@ -1117,6 +1124,7 @@
   function endCombat(cb) {
     if (cb.over) return;
     cb.over = true;
+    for (const f of cb.fighters) { f.mana = 0; f.atkCd = 0; }
     const p0 = aliveOf(cb, 0).length, p1 = aliveOf(cb, 1).length;
     cb.winner = p0 > 0 && p1 === 0 ? 0 : p1 > 0 && p0 === 0 ? 1 : null;
     if (cb.winner === 0) pushEvent(cb, '🏆 Đội của bạn thắng!');

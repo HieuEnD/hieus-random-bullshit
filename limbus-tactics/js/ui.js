@@ -14,7 +14,8 @@
   let S = null;
   const ui = { sel: null, combineMode: false, combatTimer: null, finishPending: false,
     statsOpen: false, lastStats: null, planDeadline: 0, planTick: null,
-    drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null, bannerTimer: null, lobbyTick: null };
+    drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null, bannerTimer: null, lobbyTick: null,
+    net: null, mp: { active: false, host: false, name: '', sums: {} }, sumTimer: null };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -195,20 +196,23 @@
       '<span class="item-dot" data-act="unitItem" data-zone="' + selKey.zone + '" data-idx="' + selKey.idx + '" data-slot="' + slot + '" title="' +
       esc(LT.ITEM_MAP[itId] ? LT.ITEM_MAP[itId].name : '?') + '">' +
       (LT.ITEM_MAP[itId] ? LT.ITEM_MAP[itId].icon : '?') + '</span>').join('');
-    return '<div class="unit team' + team + '" style="--ccost:' + COST_COLORS[def.cost] + '">' +
+    return '<div class="unit team' + team + (isLegend(unit.star, def.cost) ? ' legendary' : '') + '" style="--ccost:' + COST_COLORS[def.cost] + '">' +
+      (isLegend(unit.star, def.cost) ? '<div class="ucrown">👑</div>' : '') +
       '<div class="ustar">' + '★'.repeat(unit.star) + '</div>' +
       '<div class="uport"><span class="uname">' + esc(def.name.split(' (')[0]) + '</span></div>' +
       '<div class="uitems">' + items + '</div></div>';
   }
 
+  function isLegend(star, cost) { return star === 3 && cost === 5; }
   function fighterChip(f) {
     const hpPct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
     const shPct = f.shield > 0 ? Math.min(100 - hpPct, Math.round(f.shield / f.maxHp * 100)) : 0;
-    const manaPct = (f.maxMana && f.maxMana < 9999) ? Math.min(100, Math.round(f.mana / f.maxMana * 100)) : 0;
+    const manaPct = (f.maxMana && f.maxMana < 9999 && !S.combat.over) ? Math.min(100, Math.round(f.mana / f.maxMana * 100)) : 0;
     const cbT = (S.combat && S.combat.t) || 0;
     const swinging = f.swingT !== undefined && cbT - f.swingT < 0.25 ? ' swing' : '';
     const hit = f.hitT !== undefined && cbT - f.hitT < 0.2 ? ' hit' : '';
-    return '<div class="unit team' + f.team + swinging + hit + (f.alive ? '' : ' dead') + '">' +
+    return '<div class="unit team' + f.team + swinging + hit + (f.alive ? '' : ' dead') + (isLegend(f.star, f.cost) ? ' legendary' : '') + '">' +
+      (isLegend(f.star, f.cost) ? '<div class="ucrown">👑</div>' : '') +
       '<div class="ustar">' + '★'.repeat(f.star) + '</div>' +
       '<div class="uport"><span class="uname">' + esc(f.name.split(' (')[0]) + '</span></div>' +
       '<div class="uhpwrap">' +
@@ -227,7 +231,8 @@
       }
     }
     const cb = inCombat ? S.combat : null;
-    let html = '<div class="board3d">';
+    const shake = cb && cb.ultT !== undefined && cb.t - cb.ultT < 0.6 ? ' shake' : '';
+    let html = '<div class="board3d' + shake + '">';
     for (let row = 0; row < 8; row++) {
       html += '<div class="brow' + (row % 2 ? ' odd' : '') + (row < 4 ? ' enemy-half' : ' player-half') + '">';
       for (let col = 0; col < LT.BOARD_W; col++) {
@@ -267,7 +272,8 @@
       const cls = fl.kind === 'death' ? 'dfloat-death' :
         fl.kind === 'heal' ? 'dfloat-heal' :
         fl.kind === 'shield' ? 'dfloat-shield' :
-        fl.kind === 'crit' ? 'dfloat-crit' : 'dfloat-dmg';
+        fl.kind === 'crit' ? 'dfloat-crit' :
+        fl.kind === 'ult' ? 'dfloat-ult' : 'dfloat-dmg';
       return '<span class="dfloat ' + cls + '" style="transform:translateY(-' + Math.round(prog * 34) + 'px);opacity:' + (1 - prog).toFixed(2) + '">' +
         esc(fl.text) + '</span>';
     }).join('');
@@ -566,6 +572,94 @@
     ui.bannerTimer = setTimeout(() => { el.className = ''; }, 2600);
   }
 
+  function sendSummary() {
+    if (!ui.mp.active || !ui.net || !S) return;
+    const board = S.board.filter(Boolean).slice(0, 9).map(u => ({ id: u.id, star: u.star }));
+    ui.net.sendSummary({
+      hp: S.hp, alive: !S.over, round: LT.roundKey(S.roundIndex),
+      placement: S.over ? (S.placement || 8) : 0, board, level: S.level || 0
+    });
+  }
+
+  function mergePeers() {
+    if (!S || !S.players || !ui.net) return;
+    const peers = Object.values(ui.mp.sums).filter(x => x.id !== ui.net.id);
+    for (let i = 0; i < S.players.length; i++) {
+      const p = S.players[i];
+      if (i < peers.length) {
+        const peer = peers[i];
+        if (p.alive && peer.s && peer.s.alive === false) toast('☠ ' + peer.name + ' đã bị loại! Hạng #' + (peer.s.placement || '?'));
+        p.name = '🧑 ' + peer.name;
+        p.hp = peer.s ? Math.max(0, peer.s.hp) : p.hp;
+        p.alive = peer.s ? peer.s.alive : p.alive;
+        p.board = (peer.s && peer.s.board && peer.s.board.length) ? peer.s.board : p.board;
+      }
+    }
+  }
+
+  function mpSetStatus(txt) {
+    const el = $('mpStatus');
+    if (el) el.textContent = txt;
+  }
+
+  function mpRenderRoom() {
+    const room = $('mpRoom');
+    if (!room) return;
+    const net = ui.net;
+    if (!net || !net.code) { room.innerHTML = ''; return; }
+    room.innerHTML = '<div class="mp-code">PHÒNG: <b>' + esc(net.code) + '</b> — gửi mã này cho bạn bè!</div>';
+    const pl = $('mpPlayers');
+    const rows = net.players.map(p =>
+      '<div class="mp-row' + (p.host ? ' host' : '') + '">' +
+      '<span>' + (p.host ? '👑 ' : '🧑 ') + esc(p.name || '...') + '</span>' +
+      (p.host ? '<b class="mp-host-tag">CHỦ PHÒNG</b>' : '') + '</div>').join('');
+    pl.innerHTML = rows;
+    const go = $('mpStartBtn');
+    if (go) go.className = net.isHost ? 'primary' : 'hidden';
+  }
+
+  function mpWire(net) {
+    net.onStatus = (st) => {
+      if (st === 'connected') mpSetStatus('Đã kết nối server ✓ — đang tạo/vào phòng...');
+      else if (st === 'error') mpSetStatus('Lỗi kết nối — kiểm tra địa chỉ server.');
+      else mpSetStatus('Đang kết nối tới server...');
+    };
+    net.onError = (msg) => mpSetStatus('⚠ ' + msg);
+    net.onLobby = (l) => {
+      mpRenderRoom();
+      if (l.note) mpSetStatus(l.note);
+      if (l.started && l.seed !== undefined && l.seed !== null) mpBeginOnline(l.seed);
+    };
+    net.onStart = (m) => mpBeginOnline(m.seed);
+    net.onRoster = (sums) => {
+      ui.mp.sums = {};
+      for (const e of sums) ui.mp.sums[e.id] = { name: e.name, s: e.s };
+      mergePeers();
+      if (S) render();
+    };
+  }
+
+  function mpBeginOnline(seed) {
+    if (ui.net && ui.net.started && S && ui.mp.active) return;
+    ui.mp.active = true;
+    ui.mp.host = !!(ui.net && ui.net.isHost);
+    const ls = $('mpScreen');
+    if (ls) ls.className = 'hidden';
+    start(seed >>> 0);
+    sendSummary();
+    clearInterval(ui.sumTimer);
+    ui.sumTimer = setInterval(sendSummary, 5000);
+    toast('🌐 Multiplayer: lobby đang đấu với nhau thật!', true);
+  }
+
+  function showMpScreen() {
+    const el = $('mpScreen');
+    if (!el) return;
+    el.className = 'show';
+    const nameEl = $('mpName');
+    if (nameEl && !nameEl.value) nameEl.value = 'Người chơi ' + (100 + Math.floor(Math.random() * 900));
+  }
+
   const LOBBY_BOTS = ['Jun', 'Vương', 'Khôi', 'Lam', 'Trâm', 'Duy', 'Thiện'];
   function showLobbyScreen() {
     const el = $('lobbyScreen');
@@ -613,6 +707,7 @@
         showBanner(S.lastResult);
         render();
         startPlanning();
+        sendSummary();
         if (!S.over) {
           const nk = LT.roundKey(S.roundIndex);
           setTimeout(() => { toast('— VÒNG ' + nk + (LT.isPve(S.roundIndex) ? ' 🐉 ĐÁNH QUÁI —' : ' ⚔ ĐẤU VỚI ĐỐI THỦ —'), true); }, 1000);
@@ -663,6 +758,38 @@
     else if (act === 'lockShop') { const r = LT.toggleShopLock(S); if (!fail(r)) { render(); toast(r.locked ? '🔒 Đã khóa cửa hàng!' : '🔓 Đã mở khóa cửa hàng.', true); } }
     else if (act === 'xp') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
     else if (act === 'fight') startCombatFlow();
+    else if (act === 'mpCreate' || act === 'mpJoin') {
+      const url = ($('mpUrl') && $('mpUrl').value.trim()) || 'ws://localhost:8080';
+      const name = ($('mpName') && $('mpName').value.trim()) || 'Người chơi';
+      if (typeof window.LimbusNet !== 'function') { mpSetStatus('⚠ Thiếu js/net.js!'); return; }
+      ui.net = new window.LimbusNet();
+      ui.mp.name = name;
+      mpWire(ui.net);
+      ui.net.onStatus = (st) => {
+        if (st === 'connected') {
+          mpSetStatus('Đã kết nối ✓ ...');
+          if (act === 'mpCreate') { ui.net.createRoom(); }
+          else {
+            const code = ($('mpCode') && $('mpCode').value.trim().toUpperCase()) || '';
+            if (code.length < 4) { mpSetStatus('⚠ Nhập mã phòng 4 ký tự!'); return; }
+            ui.net.joinRoom(code);
+          }
+        } else if (st === 'error') mpSetStatus('⚠ Không kết nối được server: ' + url);
+        else mpSetStatus('Đang kết nối tới ' + url + ' ...');
+      };
+      mpSetStatus('Đang kết nối tới ' + url + ' ...');
+      ui.net.connect(url, name);
+    }
+    else if (act === 'mpStart') {
+      if (ui.net && ui.net.isHost) { ui.net.sendStart(Math.floor(Math.random() * 4294967295)); }
+    }
+    else if (act === 'mpBack') {
+      if (ui.net) { ui.net.close(); ui.net = null; }
+      ui.mp.active = false;
+      const el2 = $('mpScreen');
+      if (el2) el2.className = 'hidden';
+      showMenu();
+    }
     else if (act === 'lobbyStart') {
       const ls = $('lobbyScreen');
       if (ls) ls.className = 'hidden';
@@ -953,6 +1080,7 @@
         '<h1 class="menu-title">LIMBUS TACTICS</h1>' +
         '<div class="menu-sub">Đấu Trường Tổng Hợp Sinh Tồn — TFT × Limbus Company</div>' +
         '<button data-act="menuStart" class="primary menu-start">▶ VÀO TRẬN</button>' +
+        '<button data-act="menuMulti" class="menu-start">🌐 MULTIPLAYER</button>' +
         '<div class="menu-guide">' +
           '<div><b>Mua quân</b> ở cửa hàng dưới, <b>kéo thả</b> lên sân hex</div>' +
           '<div>3 quân giống nhau → ghép thành <b>★★</b>, 3 quân ★★ → <b>★★★</b></div>' +
@@ -967,7 +1095,14 @@
     if (t) {
       $('menuRoot').className = '';
       $('menuRoot').innerHTML = '';
+      ui.mp.active = false;
       showLobbyScreen();
+    }
+    const tm = ev.target.closest('[data-act="menuMulti"]');
+    if (tm) {
+      $('menuRoot').className = '';
+      $('menuRoot').innerHTML = '';
+      showMpScreen();
     }
   });
 
