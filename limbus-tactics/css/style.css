@@ -361,3 +361,104 @@ button.mini { font-size: 10.5px; padding: 3px 8px; }
   .shop-cards { flex-wrap: wrap; }
   .shop-card { min-width: 100px; }
 }
+
+/* ============ 3D BOARD (TFT arena) ============ */
+#board { perspective: 1100px; perspective-origin: 50% 30%; }
+.board3d {
+  transform: rotateX(16deg);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.brow.player-half .cell.hex { transform: translateZ(6px); }
+.cell.hex, .bench-cell { touch-action: none; -webkit-user-select: none; user-select: none; }
+
+/* ============ HUD additions ============ */
+.timer-pill {
+  background: linear-gradient(180deg, #10233a, #0a1626);
+  border: 1px solid var(--line);
+  padding: 5px 12px; border-radius: 14px;
+  font-weight: 700; font-size: 13px; color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.income-preview { font-size: 11px; color: #8fdc9f; margin-left: 4px; }
+.free-rolls { color: #b490ff; font-weight: 700; text-shadow: 0 0 8px rgba(180,144,255,.5); }
+
+/* ============ ORBS ============ */
+#orbRow {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 0;
+}
+#orbRow.has-orbs { min-height: 40px; }
+.orb {
+  width: 38px; height: 38px; border-radius: 50%;
+  font-size: 19px; padding: 0; line-height: 1;
+  border: 2px solid var(--gold-dim);
+  background: radial-gradient(circle at 35% 30%, #2c4a70, #0d1b2c);
+  animation: orbPulse 1.6s ease-in-out infinite;
+  cursor: pointer;
+}
+.orb-blue { border-color: #4d9fff; box-shadow: 0 0 12px rgba(77,159,255,.55); }
+.orb-gold { border-color: var(--amber); box-shadow: 0 0 12px rgba(255,210,87,.55); }
+.orb-prismatic { border-color: #c84dff; box-shadow: 0 0 14px rgba(200,77,255,.65); }
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.orb-hint { font-size: 11px; color: var(--amber); font-weight: 700; }
+
+/* ============ ENCOUNTER MODAL ============ */
+.enc-round { font-size: 12px; color: var(--blue); letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+
+/* ============ STATS OVERLAY (replaces log; Tab to toggle) ============ */
+#logPanel.hidden { display: none; }
+#logPanel.stats-open { max-height: 320px; overflow-y: auto; }
+.stats-table {
+  width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 8px;
+}
+.stats-table th, .stats-table td {
+  padding: 5px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.stats-table th { color: var(--gold-dim); font-size: 11px; letter-spacing: 1px; }
+.stats-table td:first-child { text-align: left; color: var(--dim); }
+.stats-table td:nth-child(2) { color: #7fd0ff; font-weight: 700; }
+.stats-table td:nth-child(3) { color: #ff8a97; font-weight: 700; }
+
+/* ============ DRAG & DROP ============ */
+.drag-ghost {
+  position: fixed; z-index: 200; pointer-events: none;
+  background: linear-gradient(180deg, #23405f, #14273e);
+  border: 1px solid var(--amber); border-radius: 6px;
+  color: var(--gold); font-size: 12px; font-weight: 700;
+  padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
+  opacity: .9;
+}
+.cell.hex.drag-over::before { box-shadow: inset 0 0 0 3px var(--green); }
+.bench-cell.drag-over { border-color: var(--green); box-shadow: 0 0 10px rgba(62,200,110,.5); }
+#sellZone {
+  display: none; position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+  background: rgba(60, 12, 20, .95); border: 2px dashed #ff4d5e; color: #ffb3bb;
+  border-radius: 10px; padding: 14px 30px; font-weight: 800; font-size: 16px;
+  letter-spacing: 2px; z-index: 150; pointer-events: none;
+}
+#sellZone.active { display: block; animation: sellGlow .7s ease-in-out infinite alternate; }
+@keyframes sellGlow {
+  from { box-shadow: 0 0 8px rgba(255,77,94,.4); }
+  to { box-shadow: 0 0 22px rgba(255,77,94,.8); }
+}
+
+/* ============ SHOP LOCKED (round 1-1) ============ */
+.shop-card.locked { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+.shop-card.locked:hover { transform: none; box-shadow: none; }
+
+/* ============ AUGMENT TIERS (TFT) ============ */
+.ctier {
+  display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: 2px;
+  padding: 2px 10px; border-radius: 10px; margin-bottom: 6px; color: #0a1420;
+}
+.core-card.aug-silver { border-color: #aab6c8; }
+.core-card.aug-silver .ctier { background: #aab6c8; }
+.core-card.aug-gold { border-color: var(--gold-dim); box-shadow: 0 0 14px rgba(200,170,110,.25); }
+.core-card.aug-gold .ctier { background: var(--gold-dim); }
+.core-card.aug-prismatic { border-color: #c84dff; box-shadow: 0 0 16px rgba(200,77,255,.4); }
+.core-card.aug-prismatic .ctier { background: #c84dff; color: #fff; }

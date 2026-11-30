@@ -43,7 +43,12 @@
     WCorp: { name: 'W Corp', bp: [2, 3], effect: 'Quân W Corp +15/30% Tốc Đánh' },
     Dieci: { name: 'Dieci', bp: [2, 3], effect: 'Quân Dieci +20/45 AP' },
     BladeLineage: { name: 'Blade Lineage', bp: [2, 3], effect: 'Quân Blade Lineage +15/30% AD & 20% chí mạng' },
-    ShiAssoc: { name: 'Shi Hiệp Hội', bp: [2], effect: 'Quân Shi +10% Tốc Đánh & +1 tầm đánh' }
+    ShiAssoc: { name: 'Shi Hiệp Hội', bp: [2], effect: 'Quân Shi +10% Tốc Đánh & +1 tầm đánh' },
+    ZweiAssoc: { name: 'Zwei Hiệp Hội', bp: [2, 4], effect: 'Quân Zwei +15/30 Giáp & Kháng Phép' },
+    CinqAssoc: { name: 'Cinq Hiệp Hội', bp: [2, 3], effect: 'Quân Cinq +12/22% AD & 15% chí mạng' },
+    OufiAssoc: { name: 'Öufi Hiệp Hội', bp: [2, 4], effect: 'Quân Öufi +150/300 HP & +10/20 Giáp' },
+    TheRing: { name: 'The Ring Đoàn', bp: [2, 3], effect: 'Quân The Ring +25/50 AP & kỹ năng +8/15% sức mạnh' },
+    Wuthering: { name: 'Wuthering Heights', bp: [2, 3], effect: 'Quân Wuthering +18/35 AD & +100 HP' }
   };
   const CLASSES = {
     DauSi: { name: 'Đấu Sĩ', bp: [2, 4], effect: 'Quân Đấu Sĩ +12/25% AD' },
@@ -64,15 +69,15 @@
       { name: 'Đuôi Gián: Cắt', type: 'nuke', power: 2.0, desc: 'Gây sát thương phép lớn lên mục tiêu máu thấp nhất.' }),
     U('rody_1', 'Rodion (Cơ Sở)', 1, { hp: 640, ad: 55, ap: 0, as: 0.6, range: 1, mana: 70 }, 'Tham Ăn', ['LCB'], ['DauSi'],
       { name: 'Nghiệt Chủng Giận Dữ', type: 'buff', power: 0, desc: 'Tăng 40% AD còn lại của trận.' }),
-    U('sinclair_1', 'Sinclair (Cơ Sở)', 1, { hp: 520, ad: 42, ap: 30, as: 0.6, range: 2, mana: 60 }, 'Đố Kỵ', ['LCB'], ['XaThu'],
+    U('sinclair_1', 'Sinclair (Cơ Sở)', 1, { hp: 520, ad: 42, ap: 30, as: 0.6, range: 2, mana: 60 }, 'Đố Kỵ', ['LCB', 'TheRing'], ['XaThu'],
       { name: 'Ngọn Giao Kỳ Lân', type: 'nuke', power: 1.8, desc: 'Đâm mạnh vào kẻ địch máu thấp nhất.' }),
-    U('gregor_1', 'Gregor (Cơ Sở)', 1, { hp: 600, ad: 40, ap: 40, as: 0.55, range: 1, mana: 70 }, 'Tham Ăn', ['LCB'], ['HoTro'],
+    U('gregor_1', 'Gregor (Cơ Sở)', 1, { hp: 600, ad: 40, ap: 40, as: 0.55, range: 1, mana: 70 }, 'Tham Ăn', ['LCB', 'OufiAssoc'], ['HoTro'],
       { name: 'Khuẩn Gai Bọc Vảy', type: 'shield', power: 1.5, desc: 'Tạo khiên cho bản thân.' }),
-    U('don_2', 'Don Quixote (LCB)', 2, { hp: 560, ad: 58, ap: 0, as: 0.75, range: 1, mana: 55 }, 'Dục Vọng', ['LCB'], ['DauSi'],
+    U('don_2', 'Don Quixote (LCB)', 2, { hp: 560, ad: 58, ap: 0, as: 0.75, range: 1, mana: 55 }, 'Dục Vọng', ['LCB', 'CinqAssoc'], ['DauSi'],
       { name: 'Kỵ Sĩ Mang Giấc Mơ', type: 'buff', power: 0, desc: 'Tăng 50% AD còn lại của trận.' }),
     U('faust_2', 'Faust (Dieci)', 2, { hp: 500, ad: 30, ap: 60, as: 0.6, range: 3, mana: 70 }, 'Kiêu Ngạo', ['Dieci'], ['HoTro'],
       { name: 'Tri Thức Sửa Chữa', type: 'heal', power: 1.6, desc: 'Hồi máu đồng minh yếu nhất.' }),
-    U('honglu_2', 'Hong Lu (Shi Hiệp)', 2, { hp: 590, ad: 52, ap: 20, as: 0.7, range: 1, mana: 60 }, 'Dục Vọng', ['ShiAssoc'], ['DauSi'],
+    U('honglu_2', 'Hong Lu (Shi Hiệp)', 2, { hp: 590, ad: 52, ap: 20, as: 0.7, range: 1, mana: 60 }, 'Dục Vọng', ['ShiAssoc', 'CinqAssoc'], ['DauSi'],
       { name: 'Gậy Ngọc Quét', type: 'aoe', power: 1.4, desc: 'Quét sát thương quanh mục tiêu.' }),
     U('ryoshu_2', 'Ryōshū (Kiếm Ẩn)', 2, { hp: 540, ad: 60, ap: 10, as: 0.7, range: 1, mana: 65 }, 'Dục Vọng', ['BladeLineage'], ['XaThu'],
       { name: 'Hoa Đào Trảm', type: 'nuke', power: 2.2, desc: 'Một nhát chém cực mạnh.' }),
@@ -80,25 +85,25 @@
       { name: 'Chém Như Gió', type: 'nuke', power: 2.4, desc: 'Gây sát thương vật lý khổng lồ.' }),
     U('ishmael_3', 'Ishmael (K Corp)', 3, { hp: 650, ad: 55, ap: 30, as: 0.6, range: 2, mana: 70 }, 'U Sầu', ['KCorp'], ['XaThu'],
       { name: 'Rìu Cứu Hộ', type: 'aoe', power: 1.5, desc: 'Ném rìu xuyên qua hàng địch.' }),
-    U('outis_3', 'Outis (Shi Hiệp)', 3, { hp: 600, ad: 35, ap: 65, as: 0.6, range: 3, mana: 75 }, 'Kiêu Ngạo', ['ShiAssoc'], ['HoTro'],
+    U('outis_3', 'Outis (Shi Hiệp)', 3, { hp: 600, ad: 35, ap: 65, as: 0.6, range: 3, mana: 75 }, 'Kiêu Ngạo', ['ShiAssoc', 'CinqAssoc'], ['HoTro'],
       { name: 'Chiến Thuật Vô Danh', type: 'heal', power: 1.8, desc: 'Hồi máu lớn cho đồng minh yếu nhất.' }),
-    U('meursault_3', 'Meursault (K Corp)', 3, { hp: 820, ad: 60, ap: 0, as: 0.5, range: 1, mana: 80 }, 'Lười Biếng', ['KCorp'], ['DauSi'],
+    U('meursault_3', 'Meursault (K Corp)', 3, { hp: 820, ad: 60, ap: 0, as: 0.5, range: 1, mana: 80 }, 'Lười Biếng', ['KCorp', 'ZweiAssoc'], ['DauSi'],
       { name: 'Bất Động Như Sơn', type: 'shield', power: 2.0, desc: 'Khiên dày cho bản thân.' }),
     U('faust_3', 'Faust (W Corp)', 3, { hp: 560, ad: 40, ap: 70, as: 0.65, range: 3, mana: 70 }, 'Kiêu Ngạo', ['WCorp'], ['XaThu'],
       { name: 'Cổng Không Gian', type: 'nuke', power: 2.0, desc: 'Xạ sát thương phép từ xa.' }),
     U('yisang_4', 'Yi Sang (W Corp)', 4, { hp: 700, ad: 75, ap: 20, as: 0.75, range: 1, mana: 60 }, 'U Sầu', ['WCorp'], ['DauSi'],
       { name: 'Vết Cắt Không Gian', type: 'aoe', power: 1.6, desc: 'Cắt không gian, sát thương diện rộng.' }),
-    U('honglu_4', 'Hong Lu (Dieci)', 4, { hp: 720, ad: 45, ap: 85, as: 0.6, range: 3, mana: 80 }, 'Dục Vọng', ['Dieci'], ['HoTro'],
+    U('honglu_4', 'Hong Lu (Dieci)', 4, { hp: 720, ad: 45, ap: 85, as: 0.6, range: 3, mana: 80 }, 'Dục Vọng', ['Dieci', 'TheRing'], ['HoTro'],
       { name: 'Tàng Kinh Các', type: 'nuke', power: 2.2, desc: 'Triệu hồi đòn pháp thuật hủy diệt.' }),
-    U('meursault_4', 'Meursault (Đao Phủ)', 4, { hp: 900, ad: 80, ap: 0, as: 0.55, range: 1, mana: 75 }, 'Lười Biếng', ['BladeLineage'], ['DauSi'],
+    U('meursault_4', 'Meursault (Đao Phủ)', 4, { hp: 900, ad: 80, ap: 0, as: 0.55, range: 1, mana: 75 }, 'Lười Biếng', ['BladeLineage', 'Wuthering'], ['DauSi'],
       { name: 'Chém Một Hạ', type: 'nuke', power: 2.6, desc: 'Một phát chém kết liễu.' }),
-    U('ishmael_4', 'Ishmael (Thợ Săn)', 4, { hp: 760, ad: 65, ap: 40, as: 0.7, range: 2, mana: 70 }, 'U Sầu', ['KCorp'], ['XaThu'],
+    U('ishmael_4', 'Ishmael (Thợ Săn)', 4, { hp: 760, ad: 65, ap: 40, as: 0.7, range: 2, mana: 70 }, 'U Sầu', ['KCorp', 'ZweiAssoc'], ['XaThu'],
       { name: 'Tâm Thức Thợ Săn', type: 'buff', power: 0, desc: 'Tăng 45% AD còn lại của trận.' }),
-    U('ryoshu_5', 'Ryōshū (Kiếm Thánh)', 5, { hp: 850, ad: 95, ap: 30, as: 0.7, range: 1, mana: 70 }, 'Dục Vọng', ['BladeLineage'], ['DauSi'],
+    U('ryoshu_5', 'Ryōshū (Kiếm Thánh)', 5, { hp: 850, ad: 95, ap: 30, as: 0.7, range: 1, mana: 70 }, 'Dục Vọng', ['BladeLineage', 'Wuthering'], ['DauSi'],
       { name: 'Bách Hoa Tề Phóng', type: 'aoe', power: 1.9, desc: 'Trăm hoa đao kỹ sát thương diện rộng.' }),
-    U('heathcliff_5', 'Heathcliff (Wild Hunt)', 5, { hp: 1000, ad: 85, ap: 40, as: 0.6, range: 1, mana: 80 }, 'Thịnh Nộ', ['WCorp'], ['DauSi'],
+    U('heathcliff_5', 'Heathcliff (Wild Hunt)', 5, { hp: 1000, ad: 85, ap: 40, as: 0.6, range: 1, mana: 80 }, 'Thịnh Nộ', ['WCorp', 'Wuthering'], ['DauSi'],
       { name: 'Săn Bắn Điên Cuồng', type: 'nuke', power: 2.5, desc: 'Đòn kết liễu của thợ săn cuồng nộ.' }),
-    U('faust_5', 'Faust (Toàn Tri)', 5, { hp: 800, ad: 40, ap: 110, as: 0.6, range: 4, mana: 90 }, 'Kiêu Ngạo', ['Dieci'], ['HoTro'],
+    U('faust_5', 'Faust (Toàn Tri)', 5, { hp: 800, ad: 40, ap: 110, as: 0.6, range: 4, mana: 90 }, 'Kiêu Ngạo', ['Dieci', 'TheRing'], ['HoTro'],
       { name: 'Tri Thức Tuyệt Đối', type: 'aoe', power: 1.8, desc: 'Sát thương phép toàn diện.' })
   ];
 
@@ -111,7 +116,9 @@
     { id: 'c_plate', name: 'Giáp Thép', icon: '🛡', stats: { armor: 20 } },
     { id: 'c_cloak', name: 'Áo Choàng', icon: '🧥', stats: { mr: 20 } },
     { id: 'c_bow', name: 'Cung Tốc', icon: '🏹', stats: { as: 0.1 } },
-    { id: 'c_vial', name: 'Bình Máu', icon: '🩸', stats: { hp: 150 } }
+    { id: 'c_vial', name: 'Bình Máu', icon: '🩸', stats: { hp: 150 } },
+    { id: 'c_spat', name: 'Xẻng Vàng', icon: '🥄', stats: { hp: 100 } },
+    { id: 'c_pan', name: 'Chảo Sắt', icon: '🍳', stats: { hp: 100, armor: 10 } }
   ];
   const COMP_MAP = {};
   for (const c of COMPONENTS) COMP_MAP[c.id] = c;
@@ -142,7 +149,22 @@
     ['c_cloak', 'c_vial', 'Lá Chắn Sinh Mệnh', '🫀', { mr: 20, hp: 150 }, null],
     ['c_bow', 'c_bow', 'Cung Siết Lửa', '🔥', { as: 0.4 }, null],
     ['c_bow', 'c_vial', 'Tim Đồng Hồ', '🕰', { as: 0.2, hp: 150 }, null],
-    ['c_vial', 'c_vial', 'Trái Tim EGO', '❤', { hp: 400 }, { regen: 10 }]
+    ['c_vial', 'c_vial', 'Trái Tim EGO', '❤', { hp: 400 }, { regen: 10 }],
+    ['c_spat', 'c_blade', 'Xẻng Huyết Kiếm', '🥄', { ad: 25, hp: 150 }, null],
+    ['c_spat', 'c_tome', 'Xẻng Ma Thuật', '🥄', { ap: 35, hp: 100 }, null],
+    ['c_spat', 'c_bow', 'Xẻng Thần Tốc', '🥄', { as: 0.25, hp: 100 }, null],
+    ['c_spat', 'c_vial', 'Xẻng Hồi Máu', '🥄', { hp: 300 }, { regen: 8 }],
+    ['c_spat', 'c_pan', 'Xẻng Chảo Vàng', '🏆', { hp: 350, ad: 25, ap: 25 }, { regen: 10 }],
+    ['c_pan', 'c_plate', 'Chảo Chống Đạn', '🍳', { hp: 350, armor: 35 }, null],
+    ['c_pan', 'c_cloak', 'Chảo Phản Phép', '🍳', { hp: 350, mr: 35 }, null],
+    ['c_pan', 'c_blade', 'Chảo Chiên Máu', '🍳', { hp: 250, ad: 20 }, { lifesteal: 0.12 }],
+    ['c_pan', 'c_tome', 'Chảo Nấu Sách', '🍳', { hp: 250, ap: 30 }, null],
+    ['c_spat', 'c_plate', 'Xẻng Kim Cương', '🥄', { hp: 250, armor: 25 }, null],
+    ['c_spat', 'c_cloak', 'Xẻng Bóng Tối', '🥄', { hp: 250, mr: 25 }, null],
+    ['c_spat', 'c_spat', 'Xẻng Nhân Bản', '🥄', { hp: 400 }, { regen: 6 }],
+    ['c_pan', 'c_bow', 'Chảo Rán Thần Tốc', '🍳', { hp: 250, as: 0.2 }, null],
+    ['c_pan', 'c_vial', 'Chảo Súp Nóng', '🍳', { hp: 350 }, { regen: 6 }],
+    ['c_pan', 'c_pan', 'Chảo Song Sát', '🍳', { hp: 500, armor: 20 }, null]
   ];
 
   const COMBOS = {};
@@ -210,7 +232,9 @@
     no_core: 'Không có lõi nào để chọn ở vòng này!',
     board_empty: 'Cần ít nhất 1 quân trên sân!',
     max_level: 'Đã đạt cấp tối đa!',
-    invalid_slot: 'Ô trang bị không hợp lệ!'
+    invalid_slot: 'Ô trang bị không hợp lệ!',
+    no_shop_round1: 'Vòng 1-1 đánh quái — chưa thể mua quân!',
+    no_orb: 'Không có quả cầu quà để mở!'
   };
 
   function roundOf(roundIndex) {
@@ -260,6 +284,9 @@
       streak: { type: 'none', count: 0 },
       chosenCores: [],
       pendingCore: null,
+      pendingEncounter: null,
+      roundMods: null,
+      orbs: [],
       combat: null,
       lastResult: null,
       over: false,
@@ -267,6 +294,9 @@
       log: []
     };
     rollShop(state);
+    const freeDef = state.rng.pick(UNITS.filter(u => u.cost === 1));
+    state.bench[0] = { uid: nextUid(), id: freeDef.id, star: 1, items: [] };
+    log(state, '\ud83c\udf81 Qu\u00e2n mi\u1ec5n ph\u00ed kh\u1edfi \u0111\u1ea7u: ' + freeDef.name);
     return state;
   }
 
@@ -304,8 +334,13 @@
   function rerollShop(state) {
     if (state.over) return { ok: false, reason: 'game_over' };
     if (state.phase !== 'planning') return { ok: false, reason: 'during_combat' };
-    if (state.gold < REROLL_COST) return { ok: false, reason: 'no_gold' };
-    state.gold -= REROLL_COST;
+    if (state.roundMods && state.roundMods.freeRolls > 0) {
+      state.roundMods.freeRolls--;
+    } else if (state.gold < REROLL_COST) {
+      return { ok: false, reason: 'no_gold' };
+    } else {
+      state.gold -= REROLL_COST;
+    }
     rollShop(state);
     return { ok: true };
   }
@@ -354,6 +389,7 @@
   function buyShopUnit(state, slot) {
     if (state.over) return { ok: false, reason: 'game_over' };
     if (state.phase !== 'planning') return { ok: false, reason: 'during_combat' };
+    if (state.roundIndex === 0) return { ok: false, reason: 'no_shop_round1' };
     if (slot < 0 || slot > 4 || !state.shop[slot]) return { ok: false, reason: 'invalid' };
     const id = state.shop[slot];
     const def = UNIT_MAP[id];
@@ -551,9 +587,7 @@
       return { ok: true, reward: { type: 'gold', amount: g } };
     }
     if (roll < 0.92) {
-      const combo = state.rng.pick(COMPONENTS);
-      const other = state.rng.pick(COMPONENTS);
-      const done = COMBOS[comboKey(combo.id, other.id)];
+      const done = state.rng.pick(Object.values(COMBOS));
       state.items.push(done.id);
       log(state, '📦 Hòm quà: ' + done.name + ' (trang bị hoàn thiện!)');
       return { ok: true, reward: { type: 'item', id: done.id, name: done.name, icon: done.icon } };
@@ -579,7 +613,11 @@
     const key = roundKey(state.roundIndex);
     if (CORE_ROUNDS.includes(key) && !state.over && !state.pendingCore) {
       const opts = state.rng.shuffle(CORES.map(c => c.id)).slice(0, 3);
-      state.pendingCore = { options: opts, round: key, picked: false };
+      const tiers = opts.map(() => {
+        const r = state.rng.next();
+        return r < 0.5 ? 'silver' : (r < 0.82 ? 'gold' : 'prismatic');
+      });
+      state.pendingCore = { options: opts, tiers, round: key, picked: false };
       log(state, '🔮 Vòng chọn Lõi EGO! (' + key + ')');
     }
   }
@@ -681,6 +719,11 @@
       else if (t === 'DauSi') ad *= 1 + [0.12, 0.25][tier - 1];
       else if (t === 'XaThu') as += [0.10, 0.20][tier - 1];
       else if (t === 'HoTro') { manaStart += [15, 30][tier - 1]; skillPow += [0.10, 0.20][tier - 1]; }
+      else if (t === 'ZweiAssoc') { armor += [15, 30][tier - 1]; mr += [15, 30][tier - 1]; }
+      else if (t === 'CinqAssoc') { ad *= 1 + [0.12, 0.22][tier - 1]; crit = Math.max(crit, 0.15); }
+      else if (t === 'OufiAssoc') { hp += [150, 300][tier - 1]; armor += [10, 20][tier - 1]; }
+      else if (t === 'TheRing') { ap += [25, 50][tier - 1]; skillPow += [0.08, 0.15][tier - 1]; }
+      else if (t === 'Wuthering') { ad += [18, 35][tier - 1]; hp += 100; }
     }
     if (mods) {
       ad *= 1 + (mods.adPct || 0);
@@ -783,7 +826,8 @@
     const traitState = computeTraits(state);
     const mods = collectMods(state.chosenCores);
     const rng = new RNG((state.seed ^ ((state.roundIndex + 1) * 2654435761)) >>> 0);
-    const cb = { t: 0, fighters: [], events: [], winner: null, over: false, rng, kills: [0, 0] };
+    const cb = { t: 0, fighters: [], events: [], winner: null, over: false, rng, kills: [0, 0],
+      stats: { 0: { dealt: 0, taken: 0, healed: 0, buffed: 0 }, 1: { dealt: 0, taken: 0, healed: 0, buffed: 0 } } };
     for (let i = 0; i < state.board.length; i++) {
       const u = state.board[i];
       if (!u) continue;
@@ -801,8 +845,14 @@
     }
     for (const f of genEnemyComp(state, cb)) {
       f.as = Math.min(2.5, Math.max(0.2, f.as * (1 + (mods.enemyAsPct || 0))));
+      if (state.roundMods) {
+        if (state.roundMods.enemyHpPct) { f.hp = Math.round(f.hp * state.roundMods.enemyHpPct); f.maxHp = Math.round(f.maxHp * state.roundMods.enemyHpPct); }
+        if (state.roundMods.enemyAdPct) f.ad = Math.round(f.ad * state.roundMods.enemyAdPct);
+      }
       cb.fighters.push(f);
     }
+    state.pendingEncounter = null;
+    state.roundMods = null;
     state.combat = cb;
     state.phase = 'combat';
     log(state, '⚔️ Bắt đầu giao tranh vòng ' + roundKey(state.roundIndex));
@@ -840,6 +890,11 @@
   function dealDamage(cb, attacker, target, amount) {
     if (!target.alive) return;
     let dmg = Math.max(0, amount);
+    if (cb.stats) {
+      const from = attacker ? attacker.team : 1;
+      cb.stats[from].dealt += Math.round(dmg);
+      cb.stats[target.team].taken += Math.round(dmg);
+    }
     if (target.shield > 0) {
       const absorbed = Math.min(target.shield, dmg);
       target.shield -= absorbed;
@@ -928,11 +983,14 @@
         if (ratio < bestRatio) { bestRatio = ratio; target = a; }
       }
       const heal = (150 + f.ap * skill.power) * pow;
+      const beforeHp = target.hp;
       target.hp = Math.min(target.maxHp, target.hp + heal);
+      if (cb.stats) cb.stats[f.team].healed += Math.round(target.hp - beforeHp);
       pushEvent(cb, '💚 ' + target.name + ' hồi ' + Math.round(heal) + ' HP');
     } else if (skill.type === 'shield') {
       const sh = (150 + f.ap * skill.power) * pow;
       f.shield += sh;
+      if (cb.stats) cb.stats[f.team].buffed += Math.round(sh);
       pushEvent(cb, '🛡 ' + f.name + ' nhận khiên ' + Math.round(sh));
     } else if (skill.type === 'buff') {
       if (!f.buffed) {
@@ -1054,6 +1112,7 @@
     addXp(state, 2);
     const key = roundKey(state.roundIndex);
     if (CHEST_GRANT[key]) grantChest(state, CHEST_GRANT[key]);
+    maybeDropOrb(state, win, isPve(state.roundIndex));
     state.combat = null;
     state.lastResult = { win, draw, dmg, income, interest, sBonus, pveGold, stage, r };
     if (state.hp <= 0) {
@@ -1074,9 +1133,140 @@
     }
     state.phase = 'planning';
     maybeStartCoreDraft(state);
+    maybeEncounter(state);
     return { ok: true, over: false };
   }
 
+
+  const ORB_TYPES = {
+    blue: { name: 'Cầu Xanh', icon: '🔵' },
+    gold: { name: 'Cầu Vàng', icon: '🟡' },
+    prismatic: { name: 'Cầu Cầu Vồng', icon: '🌈' }
+  };
+
+  function maybeDropOrb(state, win, pve) {
+    const { stage } = roundOf(state.roundIndex);
+    let type = null;
+    if (pve && win) {
+      type = stage >= 4 ? 'prismatic' : (stage >= 2 ? 'gold' : 'blue');
+    } else if (win && state.rng.next() < 0.4) type = 'blue';
+    else if (!win && state.rng.next() < 0.15) type = 'blue';
+    if (!type) return;
+    state.orbs.push({ id: 'orb' + state.orbs.length, type });
+    log(state, 'ORB ' + ORB_TYPES[type].icon + ' ' + ORB_TYPES[type].name + ' rơi ra!');
+  }
+
+  function grantUnit(state, def) {
+    const idx = state.bench.findIndex(x => !x);
+    if (idx >= 0) {
+      const unit = { uid: nextUid(), id: def.id, star: 1, items: [] };
+      state.bench[idx] = unit;
+      tryAutoCombine(state, unit, 'bench', idx);
+      return { granted: true, name: def.name };
+    }
+    const g = def.cost * 2;
+    state.gold += g;
+    return { granted: false, name: def.name, gold: g };
+  }
+
+  function openOrb(state, i) {
+    if (state.over) return { ok: false, reason: 'game_over' };
+    if (i < 0 || i >= state.orbs.length) return { ok: false, reason: 'no_orb' };
+    const orb = state.orbs.splice(i, 1)[0];
+    const roll = state.rng.next();
+    let reward;
+    if (orb.type === 'blue') {
+      if (roll < 0.45) {
+        const g = 1 + state.rng.int(3);
+        state.gold += g;
+        reward = { type: 'gold', amount: g };
+      } else if (roll < 0.9) {
+        const comp = state.rng.pick(COMPONENTS);
+        state.items.push(comp.id);
+        reward = { type: 'item', id: comp.id, name: comp.name, icon: comp.icon };
+      } else {
+        const def = state.rng.pick(UNITS.filter(u => u.cost === 1));
+        state.items.push('c_spat');
+        const g = grantUnit(state, def);
+        reward = g.granted ? { type: 'unit', id: def.id, name: def.name }
+          : { type: 'gold', amount: g.gold, name: g.gold + ' vàng (băng ghế đầy!)' };
+      }
+    } else if (orb.type === 'gold') {
+      if (roll < 0.3) {
+        const g = 3 + state.rng.int(4);
+        state.gold += g;
+        reward = { type: 'gold', amount: g };
+      } else if (roll < 0.65) {
+        const done = state.rng.pick(Object.values(COMBOS));
+        state.items.push(done.id);
+        reward = { type: 'item', id: done.id, name: done.name, icon: done.icon };
+      } else if (roll < 0.9) {
+        const comp = state.rng.pick(COMPONENTS);
+        state.items.push(comp.id, state.rng.pick(COMPONENTS).id);
+        reward = { type: 'item', id: comp.id, name: comp.name + ' +1 mảnh', icon: comp.icon };
+      } else {
+        const def = state.rng.pick(UNITS.filter(u => u.cost === 2));
+        const g = grantUnit(state, def);
+        reward = g.granted ? { type: 'unit', id: def.id, name: def.name }
+          : { type: 'gold', amount: g.gold, name: g.gold + ' vàng (băng ghế đầy!)' };
+      }
+    } else {
+      if (roll < 0.25) {
+        state.items.push('c_spat', 'c_pan');
+        reward = { type: 'item', id: 'c_spat', name: 'Xẻng Vàng + Chảo Sắt (ghép thành Xẻng Chảo Vàng!)', icon: '🥄' };
+      } else if (roll < 0.5) {
+        const done = state.rng.pick(Object.values(COMBOS));
+        state.items.push(done.id);
+        reward = { type: 'item', id: done.id, name: done.name, icon: done.icon };
+      } else if (roll < 0.75) {
+        const g = 6 + state.rng.int(5);
+        state.gold += g;
+        reward = { type: 'gold', amount: g };
+      } else {
+        const def = state.rng.pick(UNITS.filter(u => u.cost >= 3));
+        const g = grantUnit(state, def);
+        reward = g.granted ? { type: 'unit', id: def.id, name: def.name }
+          : { type: 'gold', amount: g.gold, name: g.gold + ' vàng (băng ghế đầy!)' };
+      }
+    }
+    log(state, 'ORB Mở ' + ORB_TYPES[orb.type].icon + ': ' + reward.name + '!');
+    return { ok: true, reward, orbType: orb.type };
+  }
+
+  const ENCOUNTERS = [
+    { id: 'enc_gold', name: 'Kho Báu Bị Bỏ Quên', icon: '💰', desc: 'Bạn nhặt được 6 vàng trên đường!', apply: (s) => { s.gold += 6; } },
+    { id: 'enc_xp', name: 'Giấc Mơ Kinh Nghiệm', icon: '📖', desc: '+8 XP cho cả đội!', apply: (s) => { addXp(s, 8); } },
+    { id: 'enc_fog', name: 'Sương Mù Dày Đặc', icon: '🌫️', desc: 'Quái vật vòng này yếu hơn 15% HP!', mods: { enemyHpPct: 0.85 } },
+    { id: 'enc_mad', name: 'Quái Vật Điên Loạn', icon: '💢', desc: 'Quái vật vòng này mạnh hơn 10% AD — nhưng thưởng thêm 4 vàng!', mods: { enemyAdPct: 1.10 }, apply: (s) => { s.gold += 4; } },
+    { id: 'enc_wanderer', name: 'Kẻ Lang Thang', icon: '🧍', desc: 'Một Sinners 1-cost gia nhập đội ngũ!', apply: (s) => {
+        const idx = s.bench.findIndex(x => !x);
+        if (idx >= 0) {
+          const def = s.rng.pick(UNITS.filter(u => u.cost === 1));
+          s.bench[idx] = { uid: nextUid(), id: def.id, star: 1, items: [] };
+        } else {
+          s.gold += 2;
+        }
+      } },
+    { id: 'enc_blessing', name: 'Phước Lành Đường Xa', icon: '✨', desc: 'Cửa hàng miễn phí Roll trong vòng này!', mods: { freeRolls: 3 } }
+  ];
+
+  const ENCOUNTER_ROUNDS = ['2-2', '3-3', '4-2', '5-3'];
+
+  function maybeEncounter(state) {
+    const key = roundKey(state.roundIndex);
+    if (!ENCOUNTER_ROUNDS.includes(key) || state.over || state.pendingEncounter) return;
+    const enc = state.rng.pick(ENCOUNTERS);
+    if (enc.apply) enc.apply(state);
+    state.roundMods = enc.mods ? Object.assign({}, enc.mods) : null;
+    state.pendingEncounter = { id: enc.id, name: enc.name, icon: enc.icon, desc: enc.desc, round: key };
+    log(state, 'KỲ NGỘ ' + enc.icon + ' ' + enc.name + '!');
+  }
+
+  function ackEncounter(state) {
+    if (!state.pendingEncounter) return { ok: false, reason: 'invalid' };
+    state.pendingEncounter = null;
+    return { ok: true };
+  }
   return {
     version: '1.0.0',
     RNG, SINS, sinBeats, FACTIONS, CLASSES,
@@ -1087,7 +1277,7 @@
     createGame, roundOf, roundKey, isPve, shopOdds,
     rollShop, rerollShop, buyXp, buyShopUnit, sellUnit, moveUnit,
     addItemToUnit, removeItemFromUnit, combineTray, combineOnUnit,
-    openChest, selectCore, skipCore,
+    openChest, selectCore, skipCore, openOrb, ackEncounter, ORB_TYPES, ENCOUNTERS,
     computeTraits, computeUnitStats, collectMods,
     startCombat, stepCombat, finishRound,
     benchCount, boardCount, allInstances, streakBonus, playerDamage

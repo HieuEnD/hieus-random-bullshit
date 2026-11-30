@@ -16,6 +16,13 @@ function fresh(gold) {
   S.gold = gold === undefined ? 999 : gold;
   return S;
 }
+function pastIntro(S) {
+  while (!S.over && S.roundIndex === 0) {
+    forceCombatOver(S, 0);
+    LT.finishRound(S);
+  }
+  return S;
+}
 function placeOnBench(S, id, star, items) {
   const i = S.bench.findIndex(x => !x);
   S.bench[i] = { uid: 'x' + Math.random(), id, star: star || 1, items: items || [] };
@@ -151,13 +158,14 @@ console.log('=== C. CHỌN LÕI EGO ===');
 
 console.log('=== D. LỖI KINH ĐIỂN TFT ===');
 {
-  const S = fresh(0);
+  const S = pastIntro(fresh(0));
+  S.gold = 0;
   S.shop[0] = 'yisang_1';
   const r = LT.buyShopUnit(S, 0);
   eq(r.reason, 'no_gold', 'D1 mua khi thiếu vàng bị chặn, không trừ vàng');
   eq(S.gold, 0, 'D2 vàng không đổi');
 
-  const S2 = fresh();
+  const S2 = pastIntro(fresh());
   for (let i = 0; i < 9; i++) placeOnBench(S2, LT.UNITS[i].id === 'yisang_1' ? 'rody_1' : LT.UNITS[i].id);
   S2.shop[0] = 'faust_5';
   S2.gold = 999;
@@ -166,7 +174,7 @@ console.log('=== D. LỖI KINH ĐIỂN TFT ===');
   eq(S2.shop[0], 'faust_5', 'D4 quân vẫn còn trong cửa hàng');
   eq(S2.gold, 999, 'D5 không mất vàng');
 
-  const S3 = fresh();
+  const S3 = pastIntro(fresh());
   S3.bench.fill(null);
   placeOnBench(S3, 'yisang_1');
   placeOnBench(S3, 'yisang_1');
@@ -177,7 +185,7 @@ console.log('=== D. LỖI KINH ĐIỂN TFT ===');
   t('D6 băng ghế đầy nhưng mua quân thứ 3 vẫn ghép được 2★', r3.ok &&
     LT.allInstances(S3).some(x => x.unit.id === 'yisang_1' && x.unit.star === 2));
 
-  const S4 = fresh();
+  const S4 = pastIntro(fresh());
   S4.shop[0] = 'sinclair_1';
   let bought2 = null;
   for (let i = 0; i < 3; i++) {

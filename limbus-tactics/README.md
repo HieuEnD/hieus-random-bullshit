@@ -10,11 +10,24 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
    ```
 2. **Giai đoạn Chuẩn Bị**: mua quân ở cửa hàng (20 Sinners & nhân vật Limbus), đặt lên **sân hex 4 hàng × 7 ô (28 ô) như TFT** (số quân tối đa = cấp độ). Phím tắt như TFT: **D** Roll · **F** Mua XP · **W** Đặt quân chọn lên sân · **E** Bán quân · **Esc** Bỏ chọn.
 3. Mua **3 bản sao cùng quân → tự ghép 2★**, đủ 9 bản → 3★.
-4. **Trang bị**: mở 🎁 Hòm Quà để nhận mảnh. Bật "Chế độ ghép" rồi chọn 2 mảnh → ghép thành trang bị hoàn thiện (21 công thức). Bấm mảnh → bấm quân để gắn (tối đa 3/quân).
+4. **Trang bị**: mở 🎁 Hòm Quà để nhận mảnh. Bật "Chế độ ghép" rồi chọn 2 mảnh → ghép thành trang bị hoàn thiện (36 công thức). Bấm mảnh → bấm quân để gắn (tối đa 3/quân).
 5. **Lõi EGO**: ở vòng 1-4, 3-1, 5-1 chọn 1 trong 3 Lõi nâng cấp cho cả trận (10 loại).
 6. **Combat**: tự động. Có cơ chế **CLASH** của Limbus — 2 quân chạm trán nhau sẽ "so tài", bên mạnh hơn (cộng khắc chế 7 Tội: Thịnh Nộ → Dục Vọng → Lười Biếng → Tham Ăn → U Sầu → Kiêu Ngạo → Đố Kỵ → Thịnh Nộ) giành ưu thế.
-7. **Nguồn gốc & Lớp**: LCB, K Corp, W Corp, Dieci, Blade Lineage, Shi Hiệp Hội + Đấu Sĩ/Xạ Thủ/Hỗ Trợ — đủ số lượng kích hoạt bậc hiệu ứng.
-8. Sống sót qua hết vòng 6-6 để CHIẾN THẮNG.
+7. **Nguồn gốc & Lớp**: 11 tộc hệ + Đấu Sĩ/Xạ Thủ/Hỗ Trợ — đủ số lượng kích hoạt bậc hiệu ứng.
+8. **Kỳ ngộ**: trước vòng 2-2, 3-3, 4-2, 5-3 xuất hiện Kỳ Ngộ ngẫu nhiên (6 loại: kho báu, giấc mơ XP, sương mù, quái điên loạn, kẻ lang thang, phúc lành Roll miễn phí).
+9. **Quả cầu quà**: thắng PvE/PvP có thể rơi quả cầu (🔵 Xanh / 🟡 Vàng / 🌈 Cầu Vồng) — mở ra vàng, mảnh trang bị, trang bị hoàn thiện, quân, Xẻng Vàng, Chảo Sắt.
+10. **Sảnh + Chảo**: thêm 15 công thức mới (Xẻng Vàng + Chảo Sắt → **Xẻng Chảo Vàng** huyền thoại) — đủ 36/36 công thức ghép, không thể bị lỗi ghép thất bại.
+11. **Nhập vòng**: nhận 1 quân 1₫ random miễn phí trước vòng 1-1; vòng 1-1 (đánh quái) không cho mua quân.
+12. **Sống sót qua hết vòng 6-6 để CHIẾN THẮNG.**
+
+## 🎮 Tính năng giao diện giống TFT
+
+- **Sân đấu 3D** (hex 7×8, nghiêng perspective như TFT) · **Kéo thả quân** (kéo lên sân, đổi chỗ, kéo vào vùng 💰 Để bán)
+- **⏱ Đếm ngược 30s** trên thanh đỉnh + hiển thị vòng đấu; hết giờ tự động giao đấu
+- **Thu nhập TFT**: +5 cơ bản, lãi tối đa +5, thưởng chuỗi, thưởng quái — xem trước ở ô vàng
+- **Thống kê trận** (bấm **Tab**): dame gây ra/nhận, máu hồi, giáp/khiên đã buff của cả 2 đội
+- **Chọn Lõi EGO kiểu Augment**: 3 lõi random với độ hiếm Bạc/Vàng/Cầu Vồng
+- **11 tộc hệ**: LCB, K Corp, W Corp, Dieci, Blade Lineage, Shi Hiệp Hội + Zwei Hiệp Hội, Cinq Hiệp Hội, Oufi Hiệp Hội, The Ring, Wuthering Heights
 
 ## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 68/68 PASS)
 

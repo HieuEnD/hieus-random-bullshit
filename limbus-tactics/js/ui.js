@@ -8,9 +8,13 @@
   };
   const COST_COLORS = { 1: '#9a8fb8', 2: '#5dd97c', 3: '#6aa6ff', 4: '#c84dff', 5: '#ffd257' };
   const TIER_STYLE = { 1: 'tier-bronze', 2: 'tier-silver', 3: 'tier-gold' };
+  const AUGMENT_TIER = { silver: { cls: 'aug-silver', label: 'BẠC' }, gold: { cls: 'aug-gold', label: 'VÀNG' }, prismatic: { cls: 'aug-prismatic', label: 'CẦU VỒNG' } };
+  const PLAN_SECONDS = 30;
 
   let S = null;
-  const ui = { sel: null, combineMode: false, combatTimer: null };
+  const ui = { sel: null, combineMode: false, combatTimer: null,
+    statsOpen: false, lastStats: null, planDeadline: 0, planTick: null,
+    drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,9 +23,14 @@
     S = LT.createGame(seed);
     ui.sel = null;
     ui.combineMode = false;
+    ui.statsOpen = false;
+    ui.lastStats = null;
+    ui.orbReward = null;
     stopCombatLoop();
+    stopPlanning();
     closeModal();
     render();
+    startPlanning();
     toast('Chào mừng đến LIMBUS TACTICS! Mua quân ở cửa hàng, đặt lên sân rồi bấm ⚔ Giao Đấu.', true);
   }
 
@@ -45,16 +54,59 @@
     if (ui.combatTimer) { clearInterval(ui.combatTimer); ui.combatTimer = null; }
   }
 
+  function startPlanning() {
+    ui.planDeadline = Date.now() + PLAN_SECONDS * 1000;
+    if (!ui.planTick) ui.planTick = setInterval(tickPlanning, 250);
+  }
+
+  function stopPlanning() {
+    if (ui.planTick) { clearInterval(ui.planTick); ui.planTick = null; }
+  }
+
+  function modalBlocking() {
+    return !!(S.pendingCore || S.pendingEncounter || ui.orbReward || ui.forceChestModal || ui.forceResult);
+  }
+
+  function tickPlanning() {
+    if (!S || S.over) { stopPlanning(); return; }
+    if (S.phase !== 'planning') return;
+    if (modalBlocking()) { ui.planDeadline += 250; updateTimerText(PLAN_SECONDS); return; }
+    const left = Math.max(0, (ui.planDeadline - Date.now()) / 1000);
+    updateTimerText(left);
+    if (left > 0) return;
+    if (LT.boardCount(S) === 0) {
+      ui.planDeadline = Date.now() + PLAN_SECONDS * 1000;
+      updateTimerText(PLAN_SECONDS);
+      toast('⏰ Hết giờ nhưng sân trống — hãy kéo quân lên sân!');
+      return;
+    }
+    startCombatFlow();
+  }
+
+  function updateTimerText(sec) {
+    const el = document.getElementById('planTimer');
+    if (el) el.textContent = '⏱ ' + Math.ceil(sec) + 's';
+  }
+
+  function incomePreview() {
+    const { stage, r } = LT.roundOf(S.roundIndex);
+    const interest = Math.min(5, Math.floor(S.gold / 10));
+    const sBonus = LT.streakBonus(S.streak.count);
+    const pveGold = LT.isPve(S.roundIndex) ? (stage === 5 ? 6 : 2 + r) : 0;
+    return 5 + interest + sBonus + pveGold;
+  }
+
   function render() {
     renderHud();
     renderTraits();
     renderBoard();
     renderBench();
+    renderOrbs();
     renderShop();
     renderControls();
     renderSelected();
     renderTray();
-    renderLog();
+    renderStatsPanel();
     renderModals();
   }
 
@@ -85,11 +137,15 @@
       '</div>' +
       '<div class="hud-center">' +
         '<span class="round-pill">Vòng ' + stage + '-' + r + '</span>' +
+        '<span class="timer-pill" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
+          (S.phase === 'combat' && S.combat ? Math.floor(S.combat.t) + 's' : PLAN_SECONDS + 's') + '</span>' +
         streak +
       '</div>' +
       '<div class="hud-right">' +
+        (S.roundMods && S.roundMods.freeRolls > 0 ? '<span class="hud-item free-rolls" title="Roll miễn phí còn lại (kì ngộ Phúc Lành)">✨ Roll x' + S.roundMods.freeRolls + '</span>' : '') +
         (S.chests > 0 ? '<span class="hud-item chest-count" title="Hòm quà chờ mở">🎁 x' + S.chests + '</span>' : '') +
-        '<span class="hud-item gold-box">🪙 <b>' + S.gold + '</b></span>' +
+        '<span class="hud-item gold-box" title="Thu nhập vòng tới">🪙 <b>' + S.gold + '</b>' +
+          '<span class="income-preview">(+' + incomePreview() + ')</span></span>' +
       '</div>';
   }
 
@@ -149,7 +205,7 @@
         (f.team === 1 ? enemyMap : playerMap)[f.r * LT.BOARD_W + f.c] = f;
       }
     }
-    let html = '';
+    let html = '<div class="board3d">';
     for (let row = 0; row < 8; row++) {
       html += '<div class="brow' + (row % 2 ? ' odd' : '') + (row < 4 ? ' enemy-half' : ' player-half') + '">';
       for (let col = 0; col < LT.BOARD_W; col++) {
@@ -175,6 +231,7 @@
       }
       html += '</div>';
     }
+    html += '</div>';
     $('board').innerHTML = html;
   }
 
@@ -202,7 +259,8 @@
       const id = S.shop[i];
       if (!id) { cards += '<div class="shop-card empty">Đã mua</div>'; continue; }
       const def = LT.UNIT_MAP[id];
-      cards += '<div class="shop-card" style="--ccost:' + COST_COLORS[def.cost] + '" data-act="shop" data-slot="' + i + '" title="' + esc(def.skill.name + ': ' + def.skill.desc) + '">' +
+      const locked = S.roundIndex === 0 ? ' locked' : '';
+      cards += '<div class="shop-card' + locked + '" style="--ccost:' + COST_COLORS[def.cost] + '" data-act="shop" data-slot="' + i + '" title="' + esc(def.skill.name + ': ' + def.skill.desc) + '">' +
         '<div class="cname">' + esc(def.name.split(' (')[0]) + '</div>' +
         '<div class="ctraits">' + esc(def.sin) + ' · ' + def.traits.map(t => esc(LT.FACTIONS[t].name.split(' ')[0])).join(', ') +
         ' · ' + def.classes.map(c => esc(LT.CLASSES[c].name)).join(', ') + '</div>' +
@@ -311,14 +369,42 @@
     $('itemTray').innerHTML = html;
   }
 
-  function renderLog() {
-    if (S.phase === 'combat' && S.combat && S.combat.events.length) {
-      const lines = S.combat.events.slice(-14).reverse();
-      $('logPanel').innerHTML = '<h4>⚔ Diễn Biến Trận</h4>' + lines.map(l => '<div>' + esc(l) + '</div>').join('');
-      return;
+  function renderStatsPanel() {
+    const el = $('logPanel');
+    if (!ui.statsOpen) { el.className = 'hidden'; el.innerHTML = ''; return; }
+    el.className = 'stats-open';
+    const stats = (S.combat && S.combat.stats) ? S.combat.stats : ui.lastStats;
+    let body;
+    if (stats) {
+      body = '<table class="stats-table"><tr><th></th><th>🔵 Bạn</th><th>🔴 Địch</th></tr>' +
+        statRow('⚔ Dame gây ra', stats, 'dealt') +
+        statRow('🛡 Dame nhận', stats, 'taken') +
+        statRow('💚 Máu đã hồi', stats, 'healed') +
+        statRow('✨ Giáp/Khiên đã buff', stats, 'buffed') +
+        '</table>';
+    } else {
+      body = '<div class="hint">Chưa có số liệu. Số liệu hiển thị sau khi giao tranh.</div>';
     }
-    const lines = S.log.slice(-12).reverse();
-    $('logPanel').innerHTML = '<h4>📜 Nhật Ký</h4>' + lines.map(l => '<div>' + esc(l) + '</div>').join('');
+    let feed = '';
+    if (S.phase === 'combat' && S.combat && S.combat.events.length) {
+      feed = '<h4>⚔ Diễn Biến</h4>' + S.combat.events.slice(-8).reverse().map(l => '<div>' + esc(l) + '</div>').join('');
+    }
+    el.innerHTML = '<h4>📊 Thống Kê Trận <span class="hint">(Tab: ẩn/hiện)</span></h4>' + body + feed;
+  }
+
+  function statRow(label, stats, k) {
+    return '<tr><td>' + label + '</td><td>' + (stats[0][k] || 0) + '</td><td>' + (stats[1][k] || 0) + '</td></tr>';
+  }
+
+  function renderOrbs() {
+    const el = $('orbRow');
+    if (!el) return;
+    if (!S.orbs.length) { el.innerHTML = ''; el.className = ''; return; }
+    el.className = 'has-orbs';
+    el.innerHTML = S.orbs.map((o, i) => {
+      const t = LT.ORB_TYPES[o.type] || LT.ORB_TYPES.blue;
+      return '<button class="orb orb-' + o.type + '" data-act="orbOpen" data-i="' + i + '" title="' + esc(t.name) + ' — bấm để mở quà!">' + t.icon + '</button>';
+    }).join('') + '<span class="orb-hint">Quả cầu quà!</span>';
   }
 
   function zoneGet(zone, idx) {
@@ -328,9 +414,30 @@
   function renderModals() {
     if (S.over) { renderGameOverModal(); return; }
     if (S.pendingCore) { renderCoreModal(); return; }
+    if (S.pendingEncounter) { renderEncounterModal(); return; }
+    if (ui.orbReward) { renderOrbModal(); return; }
     if (ui.forceChestModal) { renderChestModal(); return; }
     if (ui.forceResult) { renderResultModal(); return; }
     closeModal();
+  }
+
+  function renderEncounterModal() {
+    const e = S.pendingEncounter;
+    openModal('<h2>' + e.icon + ' KÌ NGỘ: ' + esc(e.name) + '</h2>' +
+      '<div class="enc-round">Xuất hiện trước vòng ' + esc(e.round) + '</div>' +
+      '<div class="modal-sub">' + esc(e.desc) + '</div>' +
+      '<div class="modal-actions"><button data-act="encAck" class="primary">Vào trận! ➜</button></div>');
+  }
+
+  function renderOrbModal() {
+    const rw = ui.orbReward;
+    const body = rw.type === 'gold'
+      ? '<div class="reward-icon">🪙</div><div class="reward-name">+' + rw.amount + ' Vàng' + (rw.name && rw.name.includes('đầy') ? ' <small>(' + esc(rw.name) + ')</small>' : '') + '</div>'
+      : rw.type === 'unit'
+        ? '<div class="reward-icon">🧍</div><div class="reward-name">' + esc(rw.name) + ' gia nhập đội ngũ!</div>'
+        : '<div class="reward-icon">' + (LT.ITEM_MAP[rw.id] ? LT.ITEM_MAP[rw.id].icon : '📦') + '</div><div class="reward-name">' + esc(rw.name) + '</div>';
+    openModal('<h2>🎁 QUẢ CẦU QUÀ</h2>' + body +
+      '<div class="modal-actions"><button data-act="orbClose" class="primary">Tuyệt vời!</button></div>');
   }
 
   function closeModal() {
@@ -349,8 +456,9 @@
     const pc = S.pendingCore;
     const cards = pc.options.map((id, i) => {
       const c = LT.CORE_MAP[id];
-      return '<div class="core-card" data-act="corePick" data-i="' + i + '">' +
-        '<div class="core-icon">🔮</div><div class="cname">' + esc(c.name) + '</div><div class="cdesc">' + esc(c.desc) + '</div></div>';
+      const tier = AUGMENT_TIER[(pc.tiers || [])[i]] || AUGMENT_TIER.silver;
+      return '<div class="core-card ' + tier.cls + '" data-act="corePick" data-i="' + i + '">' +
+        '<div class="core-icon">🔮</div><div class="ctier">' + tier.label + '</div><div class="cname">' + esc(c.name) + '</div><div class="cdesc">' + esc(c.desc) + '</div></div>';
     }).join('');
     openModal('<h2>🔮 CHỌN LÕI EGO</h2>' +
       '<div class="modal-sub">Chọn 1 trong 3 Lõi để nhận sức mạnh cho phần còn lại của trận — như Augment của TFT.</div>' +
@@ -406,9 +514,11 @@
     ui.sel = null;
     render();
     stopCombatLoop();
+    stopPlanning();
     let steps = 0;
     ui.combatTimer = setInterval(() => {
       LT.stepCombat(S, 0.25);
+      if (S.combat && S.combat.stats) ui.lastStats = S.combat.stats;
       render();
       if (!S.combat || S.combat.over) {
         stopCombatLoop();
@@ -424,6 +534,7 @@
   }
 
   document.addEventListener('click', (ev) => {
+    if (ui.dragSuppressClick) { ui.dragSuppressClick = false; return; }
     const t = ev.target.closest('[data-act]');
     if (!t) return;
     const act = t.dataset.act;
@@ -462,6 +573,16 @@
     else if (act === 'coreSkip') {
       if (!fail(LT.skipCore(S))) { closeModal(); render(); }
     }
+    else if (act === 'encAck') {
+      if (!fail(LT.ackEncounter(S))) { closeModal(); render(); startPlanning(); toast('Kì ngộ đã áp dụng cho vòng này!', true); }
+    }
+    else if (act === 'orbOpen') {
+      const res = LT.openOrb(S, +t.dataset.i);
+      if (fail(res)) return;
+      ui.orbReward = res.reward;
+      render();
+    }
+    else if (act === 'orbClose') { ui.orbReward = null; closeModal(); render(); }
     else if (act === 'sell') onSellClick();
     else if (act === 'unequip') onUnequipClick();
     else if (act === 'deselect') { ui.sel = null; render(); }
@@ -473,7 +594,13 @@
     if (ev.repeat) return;
     const k = ev.key.toLowerCase();
     if (k === 'escape') { ui.sel = null; render(); return; }
-    if (S.over || S.pendingCore || S.phase === 'combat') return;
+    if (k === 'tab') {
+      ev.preventDefault();
+      ui.statsOpen = !ui.statsOpen;
+      renderStatsPanel();
+      return;
+    }
+    if (S.over || S.pendingCore || S.pendingEncounter || S.phase === 'combat') return;
     if (k === 'd') { if (!fail(LT.rerollShop(S))) render(); }
     else if (k === 'f') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
     else if (k === 'e') onSellClick();
@@ -579,6 +706,85 @@
     render();
     toast('Tháo trang bị về kho.', true);
   }
+
+  function initDrag() {
+    document.addEventListener('pointerdown', (ev) => {
+      if (ui.dragSuppressClick) return;
+      if (!S || S.phase !== 'planning' || S.over || S.pendingCore || S.pendingEncounter) return;
+      const t = ev.target.closest('[data-act="cell"]');
+      if (!t) return;
+      const zone = t.dataset.zone, idx = +t.dataset.idx;
+      if (!zoneGet(zone, idx)) return;
+      const def = LT.UNIT_MAP[zoneGet(zone, idx).id];
+      ui.drag = { from: { zone, idx }, startX: ev.clientX, startY: ev.clientY, moved: false, target: null, name: def ? def.name.split(' (')[0] : '?' };
+    });
+    document.addEventListener('pointermove', (ev) => {
+      if (!ui.drag) return;
+      const dx = ev.clientX - ui.drag.startX, dy = ev.clientY - ui.drag.startY;
+      if (!ui.drag.moved && Math.hypot(dx, dy) < 8) return;
+      if (!ui.drag.moved) {
+        ui.drag.moved = true;
+        showGhost(ui.drag.name, ev.clientX, ev.clientY);
+      }
+      moveGhost(ev.clientX, ev.clientY);
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const drop = el && el.closest ? el.closest('[data-act="cell"]') : null;
+      const sz = el && el.closest ? el.closest('#sellZone') : null;
+      setDropTarget(sz ? { sell: true, el: sz } : (drop ? { zone: drop.dataset.zone, idx: +drop.dataset.idx, el: drop } : null));
+    });
+    document.addEventListener('pointerup', (ev) => {
+      if (!ui.drag) return;
+      const d = ui.drag;
+      ui.drag = null;
+      removeGhost();
+      setDropTarget(null);
+      if (!d.moved) return;
+      ui.dragSuppressClick = true;
+      setTimeout(() => { ui.dragSuppressClick = false; }, 0);
+      if (d.target && d.target.sell) {
+        const unit = zoneGet(d.from.zone, d.from.idx);
+        const res = LT.sellUnit(S, d.from.zone, d.from.idx);
+        if (!fail(res)) { toast('💰 Đã bán (+' + sellRefund(unit) + '🪙)', true); render(); }
+        return;
+      }
+      if (d.target) {
+        if (d.target.zone === d.from.zone && d.target.idx === d.from.idx) return;
+        const res = LT.moveUnit(S, d.from, { zone: d.target.zone, idx: d.target.idx });
+        fail(res);
+        render();
+      }
+    });
+  }
+
+  function showGhost(name, x, y) {
+    removeGhost();
+    const g = document.createElement('div');
+    g.className = 'drag-ghost';
+    g.textContent = name;
+    document.body.appendChild(g);
+    ui.ghost = g;
+    moveGhost(x, y);
+  }
+
+  function moveGhost(x, y) {
+    if (!ui.ghost) return;
+    ui.ghost.style.left = (x + 12) + 'px';
+    ui.ghost.style.top = (y - 10) + 'px';
+  }
+
+  function removeGhost() {
+    if (ui.ghost) { ui.ghost.remove(); ui.ghost = null; }
+  }
+
+  function setDropTarget(target) {
+    if (ui.dropEl && ui.dropEl.el) ui.dropEl.el.classList.remove('drag-over');
+    ui.dropEl = target;
+    if (target && target.el) target.el.classList.add('drag-over');
+    const sz = document.getElementById('sellZone');
+    if (sz) sz.className = target && target.sell ? 'active' : '';
+  }
+
+  initDrag();
 
   start(Math.floor(Math.random() * 4294967295));
 })();
