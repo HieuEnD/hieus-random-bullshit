@@ -439,7 +439,7 @@ button.mini { font-size: 10.5px; padding: 3px 8px; }
   display: none; position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
   background: rgba(60, 12, 20, .95); border: 2px dashed #ff4d5e; color: #ffb3bb;
   border-radius: 10px; padding: 14px 30px; font-weight: 800; font-size: 16px;
-  letter-spacing: 2px; z-index: 150; pointer-events: none;
+  letter-spacing: 2px; z-index: 150;
 }
 #sellZone.active { display: block; animation: sellGlow .7s ease-in-out infinite alternate; }
 @keyframes sellGlow {

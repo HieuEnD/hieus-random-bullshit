@@ -147,8 +147,8 @@ console.log('=== C. CHỌN LÕI EGO ===');
 
   const S3 = LT.createGame(99);
   S3.gold = 0;
-  nextRoundTo(S3, '1-4');
-  t('C7 lõi EGO tự động mở ở vòng 1-4', !!S3.pendingCore && S3.pendingCore.options.length === 3 &&
+  nextRoundTo(S3, '2-1');
+  t('C7 lõi EGO tự động mở ở vòng 2-1 (như TFT)', !!S3.pendingCore && S3.pendingCore.options.length === 3 &&
     new Set(S3.pendingCore.options).size === 3);
   const r6 = LT.selectCore(S3, 0);
   t('C8 lõi đã chọn có hiệu lực (được lưu)', r6.ok && S3.chosenCores.length === 1);
@@ -328,10 +328,10 @@ console.log('=== E. LỖI KINH ĐIỂN LIMBUS ===');
   const S3 = LT.createGame(557);
   S3.board[0] = { uid: 'p3', id: 'meursault_3', star: 1, items: [] };
   LT.startCombat(S3);
-  S3.combat.t = 44.9;
+  S3.combat.t = 29.9;
   let steps3 = 0;
   while (S3.combat && !S3.combat.over && steps3++ < 400) LT.stepCombat(S3, 0.2);
-  t('E11 hết 45s thì hòa (không treo máy)', S3.combat.over && S3.combat.winner === null);
+  t('E11 hết 30s thì hòa (không treo máy)', S3.combat.over && S3.combat.winner === null);
 
   const S4 = LT.createGame(558);
   S4.board[0] = { uid: 'p4', id: 'faust_2', star: 1, items: [] };
@@ -352,6 +352,9 @@ function simGame(seed) {
   while (!S.over && guard++ < 500) {
     if (S.phase === 'planning') {
       if (S.pendingCore) LT.selectCore(S, rng.int(3));
+      if (S.pendingEncounter) LT.ackEncounter(S);
+      if (S.pendingCarousel) LT.pickCarousel(S, rng.int(6));
+      if (S.orbs.length) LT.openOrb(S, 0);
       for (let k = 0; k < 10; k++) {
         const a = rng.int(12);
         if (a === 0) LT.rerollShop(S);

@@ -214,9 +214,9 @@
   const POOL_SIZE = { 1: 22, 2: 18, 3: 15, 4: 10, 5: 9 };
   const REROLL_COST = 2;
   const XP_COST = 4;
-  const TOTAL_ROUNDS = 4 + 5 * 6;
-  const CORE_ROUNDS = ['1-4', '3-1', '5-1'];
-  const CHEST_GRANT = { '2-2': 1, '3-4': 1, '4-4': 1, '5-2': 1 };
+  const TOTAL_ROUNDS = 4 + 5 * 7;
+  const CORE_ROUNDS = ['2-1', '3-2', '4-2'];
+  const CHEST_GRANT = { '2-2': 1, '3-6': 1, '4-6': 1, '5-2': 1 };
 
   const REASONS = {
     ok: 'Thành công',
@@ -240,7 +240,7 @@
   function roundOf(roundIndex) {
     if (roundIndex < 4) return { stage: 1, r: roundIndex + 1 };
     const rest = roundIndex - 4;
-    return { stage: 2 + Math.floor(rest / 6), r: (rest % 6) + 1 };
+    return { stage: 2 + Math.floor(rest / 7), r: (rest % 7) + 1 };
   }
   function roundKey(ri) {
     const { stage, r } = roundOf(ri);
@@ -248,7 +248,7 @@
   }
   function isPve(ri) {
     const { stage, r } = roundOf(ri);
-    return stage === 1 || r === 4;
+    return stage === 1 || r === 7;
   }
 
   function buildPool() {
@@ -757,8 +757,8 @@
     const { stage, r } = roundOf(state.roundIndex);
     const rng = cb.rng;
     const fighters = [];
-    if (stage === 1 || (stage === 5 && r === 6)) {
-      const isBoss = stage === 5 && r === 6;
+    if (stage === 1 || r === 7) {
+      const isBoss = stage === 5 && r === 7;
       const count = isBoss ? 1 : r + 1;
       for (let i = 0; i < count; i++) {
         const c = rng.int(BOARD_W);
@@ -1287,8 +1287,8 @@
     { id: 'enc_blessing', name: 'Phước Lành Đường Xa', icon: '✨', desc: 'Cửa hàng miễn phí Roll trong vòng này!', mods: { freeRolls: 3 } }
   ];
 
-  const ENCOUNTER_ROUNDS = ['2-2', '3-3', '4-2', '5-3'];
-  const CAROUSEL_ROUNDS = ['2-4', '4-4'];
+  const ENCOUNTER_ROUNDS = ['2-3', '3-6', '4-3', '5-6'];
+  const CAROUSEL_ROUNDS = ['2-4', '3-4', '4-4', '5-4', '6-4'];
 
   function maybeCarousel(state) {
     const key = roundKey(state.roundIndex);
@@ -1319,6 +1319,7 @@
       const unit = { uid: nextUid(), id, star: 1, items: itemId ? [itemId] : [] };
       state.bench[idx] = unit;
       tryAutoCombine(state, unit, 'bench', idx);
+      state.pendingCarousel = null;
       log(state, '🌊 Carousel: chọn ' + def.name + (itemId ? ' + ' + ITEM_MAP[itemId].name : ''));
       return { ok: true, unit, itemId };
     }

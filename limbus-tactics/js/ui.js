@@ -433,12 +433,12 @@
 
   function renderModals() {
     if (S.over) { renderGameOverModal(); return; }
+    if (ui.forceResult) { renderResultModal(); return; }
     if (S.pendingCore) { renderCoreModal(); return; }
     if (S.pendingEncounter) { renderEncounterModal(); return; }
     if (S.pendingCarousel) { renderCarouselModal(); return; }
     if (ui.orbReward) { renderOrbModal(); return; }
     if (ui.forceChestModal) { renderChestModal(); return; }
-    if (ui.forceResult) { renderResultModal(); return; }
     closeModal();
   }
 
@@ -479,7 +479,6 @@
 
   function closeModal() {
     ui.forceChestModal = false;
-    ui.forceResult = false;
     $('modalRoot').className = '';
     $('modalRoot').innerHTML = '';
   }
@@ -527,7 +526,10 @@
     const res = S.lastResult;
     if (!res) { closeModal(); return; }
     const title = res.win ? '🏆 CHIẾN THẮNG!' : res.draw ? '⚖ HÒA!' : '💀 THẤT BẠI';
+    const nextRound = LT.roundKey(Math.min(S.roundIndex, LT.TOTAL_ROUNDS - 1));
+    const nextKind = LT.isPve(S.roundIndex) ? '🐉 Đánh quái — sẽ nhả loot!' : '⚔ Đấu với đối thủ';
     openModal('<h2>' + title + '</h2>' +
+      '<div class="enc-round">Chuẩn bị Vòng ' + nextRound + ' · ' + nextKind + '</div>' +
       (res.dmg ? '<div class="result-line dmg">Mất ' + res.dmg + ' máu người chơi</div>' : '') +
       '<div class="result-line">Thu nhập: +5 cơ bản' +
       (res.interest ? ' + ' + res.interest + ' lãi' : '') +
@@ -561,6 +563,7 @@
         stopCombatLoop();
         setTimeout(() => {
           const orbBefore = S.orbs.length;
+          const roundBefore = S.roundIndex;
           const fr = LT.finishRound(S);
           if (fail(fr)) { render(); return; }
           if (S.orbs.length > orbBefore) {
@@ -570,6 +573,11 @@
           }
           ui.forceResult = true;
           render();
+          startPlanning();
+          if (!S.over) {
+            const nk = LT.roundKey(S.roundIndex);
+            setTimeout(() => { toast('— VÒNG ' + nk + (LT.isPve(S.roundIndex) ? ' 🐉 ĐÁNH QUÁI —' : ' ⚔ ĐẤU VỚI ĐỐI THỦ —'), true); }, 1000);
+          }
         }, 900);
       }
       if (++steps > 250) stopCombatLoop();

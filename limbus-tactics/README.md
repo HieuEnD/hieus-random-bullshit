@@ -24,7 +24,9 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 
 - **Sân đấu 3D** (hex 7×8, nghiêng perspective như TFT) · **Kéo thả quân** (kéo lên sân, đổi chỗ, kéo vào vùng 💰 Để bán)
 - **Hiệu ứng chiến đấu**: số dame bay từ ô quân (dame đỏ/thường, chí mạng vàng to, hồi xanh lá, khiên xanh da trờ), quân vung đấn khi attack, chạm trúng lóe sáng, gục ngã xoay + mờ dần
-- **🌊 Vòng Carousel** ở 2-4 và 4-4: chọn 1 trong 6 quân đứng trên vòng trận, một số có kèm mảnh trang bị — giống TFT
+- **🌊 Vòng Carousel** ở x-4 của mỗi stage: chọn 1 trong 6 quân đứng trên vòng trận, một số có kèm mảnh trang bị — giống TFT
+- **Nhịp vòng đúng TFT**: stage 1 gồm 4 vòng; từ stage 2 mỗi stage 7 vòng (x-1→x-3 PvP · x-4 Carousel · x-5/x-6 PvP · x-7 Đánh quái nhả loot) · Lõi EGO (augment) ở 2-1, 3-2, 4-2 · kết thúc ở 6-7
+- **Màn hình kết quả sau mỗi trận** (thắng/thua/hòa + thu nhập) hiển thị trước, rồi mới đến Lõi/Kỳ ngộ/Carousel — đúng chuỗi TFT · băng đếm ngược tự reset sau mỗi vòng
 - **⏱ Đếm ngược 30s** trên thanh đỉnh + hiển thị vòng đấu; hết giờ tự động giao đấu
 - **Thu nhập TFT**: +5 cơ bản, lãi tối đa +5, thưởng chuỗi, thưởng quái — xem trước ở ô vàng
 - **Thống kê trận** (bấm **Tab**): dame gây ra/nhận, máu hồi, giáp/khiên đã buff của cả 2 đội
