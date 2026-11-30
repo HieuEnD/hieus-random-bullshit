@@ -757,7 +757,7 @@
         if (window.console && window.console.error) window.console.error('finishRoundFlow error:', e);
         try { render(); } catch (e2) {}
       }
-    }, 900);
+    }, 3000);
   }
 
   function startCombatFlow() {

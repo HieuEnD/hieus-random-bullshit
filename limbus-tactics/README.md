@@ -78,6 +78,7 @@ limbus-tactics/
 - **Đếm ngược 30s** khi chuẩn bị → hết giờ tự giao đấu; **trong giao tranh đếm ngược 30s → 0** rồi mới sang **HIỆP PHỤ** (tăng dần, viền vàng pulse).
 - **Ẩn cửa hàng khi giao tranh** và **khi đang chọn Lõi EGO** (như TFT) — băng ghế & kho trang bị vẫn dùng được.
 - **Kỳ ngộ** hiện trước vòng (modal chặn) + huy hiệu ở HUD cho biết hiệu ứng đang áp dụng trong vòng.
+- **Kết thúc trận → đóng băng toàn bộ sân ngay lập tức** (quân ngừng đánh/di chuyển/cast, thanh mana ẩn), giữ nguyên cảnh **3s** rồi tự động qua vòng sau (đối thủ là bot nên không cần chờ ai).
 - **Cửa hàng vòng 1-2** mở với tỉ lệ theo cấp hiện tại; vòng 1-1 đánh quái không mua được.
 - **Quả cầu quà**: thắng quái từ 1-2 rơi linh kiện + Cầu Xanh; PvE cấp 2+ rơi 2 linh kiện + cầu theo cấp.
 - **Fix quái biến mất**: 2 quân cùng ô giờ hiển thị cả hai (không ghi đè chip).

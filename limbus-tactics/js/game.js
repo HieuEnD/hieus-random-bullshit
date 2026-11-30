@@ -1223,6 +1223,10 @@
           f.moveCd = 0.6;
         }
       }
+      if (!aliveOf(cb, 0).length || !aliveOf(cb, 1).length) {
+        endCombat(cb);
+        return cb;
+      }
     }
     if (!aliveOf(cb, 0).length || !aliveOf(cb, 1).length) {
       endCombat(cb);
@@ -1233,7 +1237,7 @@
   function endCombat(cb) {
     if (cb.over) return;
     cb.over = true;
-    for (const f of cb.fighters) { f.mana = 0; f.atkCd = 0; }
+    for (const f of cb.fighters) { f.mana = 0; f.atkCd = 0; f.moveCd = 0; }
     const p0 = aliveOf(cb, 0).length, p1 = aliveOf(cb, 1).length;
     cb.winner = p0 > 0 && p1 === 0 ? 0 : p1 > 0 && p0 === 0 ? 1 : null;
     if (cb.winner === 0) pushEvent(cb, '🏆 Đội của bạn thắng!');
