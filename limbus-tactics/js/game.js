@@ -1368,6 +1368,7 @@
     state.phase = 'planning';
     if (!state.shopLocked) rollShop(state);
     simulateLobby(state, win, stage);
+    state.activeEncounter = null;
     maybeStartCoreDraft(state);
     maybeEncounter(state);
     maybeCarousel(state);
@@ -1386,21 +1387,11 @@
     let type = null;
     if (pve && win) {
       if (stage === 1) {
-        if (r === 2 || r === 3) {
-          const comp = state.rng.pick(COMPONENTS);
-          state.items.push(comp.id);
-          log(state, '🎁 Quái rơi: ' + comp.name);
-        }
-        if (r === 4) {
+        if (r >= 2) {
           const comp = state.rng.pick(COMPONENTS);
           state.items.push(comp.id);
           state.orbs.push({ id: 'orb' + state.orbs.length, type: 'blue' });
           log(state, '🎁 Quái rơi: ' + comp.name + ' + ' + ORB_TYPES.blue.icon + ' Quả cầu!');
-        }
-        if (r >= 5) {
-          const compR = state.rng.pick(COMPONENTS);
-          state.items.push(compR.id);
-          log(state, '🎁 Quái rơi: ' + compR.name);
         }
         return;
       }
@@ -1566,6 +1557,7 @@
     if (enc.apply) enc.apply(state);
     state.roundMods = enc.mods ? Object.assign({}, enc.mods) : null;
     state.pendingEncounter = { id: enc.id, name: enc.name, icon: enc.icon, desc: enc.desc, round: key };
+    state.activeEncounter = { name: enc.name, icon: enc.icon, desc: enc.desc };
     log(state, 'KỲ NGỘ ' + enc.icon + ' ' + enc.name + '!');
   }
 

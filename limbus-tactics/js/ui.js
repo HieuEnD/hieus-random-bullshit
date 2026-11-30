@@ -141,9 +141,10 @@
       '</div>' +
       '<div class="hud-center">' +
         '<span class="round-pill">' + (LT.isPve(S.roundIndex) ? '🐉' : '⚔') + ' Vòng ' + stage + '-' + r + '</span>' +
-        '<span class="timer-pill" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
+        (S.activeEncounter ? '<span class="hud-item enc-badge" title="' + esc(S.activeEncounter.desc) + '">' + S.activeEncounter.icon + ' ' + esc(S.activeEncounter.name) + '</span>' : '') +
+        '<span class="timer-pill' + (S.phase === 'combat' && S.combat && S.combat.overtime ? ' ot' : '') + '" id="planTimer" title="Thời gian chuẩn bị — hết giờ tự động giao đấu">⏱ ' +
           (S.phase === 'combat' && S.combat
-            ? (S.combat.overtime ? 'OT ' + Math.floor(S.combat.t - 30) + 's' : Math.floor(S.combat.t) + 's')
+            ? (S.combat.overtime ? '⚡ HIỆP PHỤ +' + Math.floor(S.combat.t - 30) + 's' : Math.max(0, Math.ceil(30 - S.combat.t)) + 's')
             : PLAN_SECONDS + 's') + '</span>' +
       '</div>' +
       '<div class="hud-right">' +
@@ -227,7 +228,10 @@
     const enemyMap = {}, playerMap = {};
     if (inCombat) {
       for (const f of S.combat.fighters) {
-        (f.team === 1 ? enemyMap : playerMap)[f.r * LT.BOARD_W + f.c] = f;
+        const key = f.r * LT.BOARD_W + f.c;
+        const map = f.team === 1 ? enemyMap : playerMap;
+        if (!map[key]) map[key] = [];
+        map[key].push(f);
       }
     }
     const cb = inCombat ? S.combat : null;
@@ -238,16 +242,17 @@
       for (let col = 0; col < LT.BOARD_W; col++) {
         const key = row * LT.BOARD_W + col;
         if (row < 4) {
-          const e = inCombat ? enemyMap[key] : null;
-          html += '<div class="cell hex' + (e ? '' : ' enemy-zone') + '">' + (e ? fighterChip(e) + floatsHtml(cb, e) : '') + '</div>';
+          const es = inCombat ? (enemyMap[key] || []) : [];
+          const chips = es.map(e => fighterChip(e) + floatsHtml(cb, e)).join('');
+          html += '<div class="cell hex' + (es.length ? '' : ' enemy-zone') + '">' + chips + '</div>';
           continue;
         }
         const idx = (row - 4) * LT.BOARD_W + col;
         const unit = inCombat ? null : S.board[idx];
-        const f = inCombat ? playerMap[key] : null;
         const selCls = (ui.sel && ui.sel.type === 'unit' && ui.sel.zone === 'board' && ui.sel.idx === idx) ? ' sel' : '';
-        if (inCombat && f) {
-          html += '<div class="cell hex">' + fighterChip(f) + floatsHtml(cb, f) + '</div>';
+        const ps = inCombat ? (playerMap[key] || []) : [];
+        if (inCombat && ps.length) {
+          html += '<div class="cell hex">' + ps.map(pf => fighterChip(pf) + floatsHtml(cb, pf)).join('') + '</div>';
         } else if (unit) {
           html += '<div class="cell hex' + selCls + '" data-act="cell" data-zone="board" data-idx="' + idx + '">' +
             unitChip(unit, 0, { zone: 'board', idx }) + '</div>';
@@ -296,6 +301,13 @@
   }
 
   function renderShop() {
+    const bar = $('shopBar');
+    if (S.phase === 'combat' || S.pendingCore) {
+      bar.innerHTML = '<div class="shop-hidden-hint">' +
+        (S.pendingCore ? '⚗ Đang chọn Lõi EGO — cửa hàng đóng! Chọn lõi xong sẽ mở lại.' : '⚔ Đang giao tranh — cửa hàng đóng! Kết thúc trận sẽ mở lại.') +
+        '</div>';
+      return;
+    }
     const odds = LT.shopOdds(S.level);
     const need = xpNeed();
     let cards = '';

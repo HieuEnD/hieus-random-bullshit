@@ -959,3 +959,38 @@ button { font-family: inherit; cursor: pointer; }
 .mp-row.host { border-color: var(--gold); }
 .mp-host-tag { font-size: 10px; color: var(--gold); letter-spacing: .1em; }
 #mpStartBtn.hidden, #mpScreen.hidden { display: none; }
+
+#shopBar .shop-hidden-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 54px;
+  border: 1px dashed rgba(200, 220, 255, 0.25);
+  border-radius: 8px;
+  color: rgba(200, 220, 255, 0.75);
+  background: rgba(10, 16, 30, 0.5);
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
+.timer-pill.ot {
+  color: #ffd66e;
+  border-color: #ffd66e;
+  animation: otPulse 1s infinite alternate;
+}
+
+@keyframes otPulse {
+  from { box-shadow: 0 0 2px rgba(255, 214, 110, 0.4); }
+  to { box-shadow: 0 0 10px rgba(255, 214, 110, 0.9); }
+}
+
+.hud-item.enc-badge {
+  color: #ffe9a8;
+  border-color: #c9a35a;
+  background: rgba(60, 44, 12, 0.5);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
