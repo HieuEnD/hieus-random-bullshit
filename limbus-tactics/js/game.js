@@ -303,7 +303,7 @@
       const j = Math.floor(state.rng.next() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    state.players = shuffled.map(n => ({ name: n, hp: 100, alive: true }));
+    state.players = shuffled.map(n => ({ name: n, hp: 100, alive: true, board: [] }));
     const freeDef = state.rng.pick(UNITS.filter(u => u.cost === 1));
     state.bench[0] = { uid: nextUid(), id: freeDef.id, star: 1, items: [] };
     log(state, '\ud83c\udf81 Qu\u00e2n mi\u1ec5n ph\u00ed kh\u1edfi \u0111\u1ea7u: ' + freeDef.name);
@@ -791,6 +791,31 @@
       }
       return fighters;
     }
+    const aliveBots = state.players.filter(p => p.alive && p.board && p.board.length);
+    if (aliveBots.length) {
+      const bot = aliveBots[rng.int(aliveBots.length)];
+      const scale = 1 + (stage - 2) * 0.07;
+      const slots = rng.shuffle(Array.from({ length: BOARD_SIZE }, (_, i) => i));
+      return bot.board.slice(0, 9).map((u, i) => {
+        const def = UNIT_MAP[u.id];
+        if (!def) return null;
+        const star = u.star || 1;
+        const sm = star === 1 ? 1 : star === 2 ? 1.8 : 3.2;
+        const am = star === 1 ? 1 : star === 2 ? 1.5 : 2.4;
+        const idx = slots[i];
+        const hp = Math.round(def.hp * sm * scale);
+        return makeFighter({
+          uid: 'e' + i, name: def.name, star, team: 1,
+          r: Math.floor(idx / BOARD_W), c: idx % BOARD_W,
+          hp, maxHp: hp,
+          ad: Math.round(def.ad * am * scale),
+          ap: Math.round(def.ap * am * scale),
+          as: def.as, range: def.range,
+          armor: 20, mr: 20, maxMana: def.mana,
+          skill: def.skill, sin: def.sin
+        });
+      }).filter(Boolean);
+    }
     const size = Math.max(2, Math.min(9, 1 + Math.round(stage * 1.05)));
     const w = [
       Math.max(6 - 2 * stage, 0.5),
@@ -1048,6 +1073,7 @@
         pushEvent(cb, '⏱ HIỆP PHỤ — sát thương tăng dần!');
       }
       cb.dmgAmp = 1 + (cb.t - 30) * 0.12;
+      cb.asAmp = 1 + (cb.t - 30) * 0.10;
       if (cb.t >= 45) {
         cb.over = true;
         cb.winner = null;
@@ -1072,7 +1098,7 @@
         f.atkCd -= dt;
         if (f.atkCd <= 0) {
           attack(cb, f, target);
-          f.atkCd = 1 / f.as;
+          f.atkCd = 1 / (f.as * (cb.asAmp || 1));
         }
       } else {
         f.moveCd -= dt;
@@ -1098,6 +1124,26 @@
     else pushEvent(cb, '⌛ Hòa!');
   }
 
+  function botBoardCap(stage) { return Math.max(3, Math.min(9, 2 + stage)); }
+
+  function evolveBotBoards(state, stage) {
+    const cap = botBoardCap(stage);
+    for (const p of state.players) {
+      if (!p.alive) continue;
+      if (p.board.length < cap && state.rng.next() < 0.55) {
+        const maxCost = Math.min(5, 1 + Math.floor(stage * 0.8));
+        const cost = 1 + state.rng.int(maxCost);
+        const pool = UNITS.filter(u => u.cost === cost);
+        if (pool.length) p.board.push({ id: state.rng.pick(pool).id, star: 1 });
+      }
+      if (state.rng.next() < 0.12 && p.board.length) {
+        const u = p.board[state.rng.int(p.board.length)];
+        if (u.star < 3) u.star += 1;
+      }
+      if (p.board.length > cap) p.board.length = cap;
+    }
+  }
+
   function simulateLobby(state, playerWon, stage) {
     let eliminated = false;
     for (const p of state.players) {
@@ -1111,6 +1157,7 @@
         p.hp = Math.min(100, p.hp + 2);
       }
     }
+    evolveBotBoards(state, stage);
     const aliveBots = state.players.filter(p => p.alive).length;
     if (aliveBots === 0 && !state.over) {
       state.over = true;
@@ -1142,10 +1189,14 @@
     return 1;
   }
 
+  const PLAYER_BASE_DMG = { 2: 2, 3: 3, 4: 6, 5: 8, 6: 10, 7: 12, 8: 15, 9: 15 };
   function playerDamage(survivors, stage) {
-    let sum = 0;
-    for (const f of survivors) sum += (f.star || 1) * unitCostByName(f.name);
-    return Math.max(2, Math.min(15, Math.round(2 + stage + sum * 0.5)));
+    let dmg = PLAYER_BASE_DMG[Math.min(Math.max(stage, 2), 9)] || 15;
+    for (const f of survivors) {
+      const star = f.star || 1;
+      dmg += star >= 3 ? 3 : star >= 2 ? 2 : 1;
+    }
+    return dmg;
   }
 
   function finishRound(state) {

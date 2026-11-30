@@ -327,9 +327,11 @@ console.log('=== E. LỖI KINH ĐIỂN LIMBUS ===');
   S3.board[0] = { uid: 'p3', id: 'meursault_3', star: 1, items: [] };
   LT.startCombat(S3);
   S3.combat.t = 29.9;
+  LT.stepCombat(S3, 0.2);
+  t('E11a quá 30s vào hiệp phụ (URF ramp, chưa kết thúc)', S3.combat && !S3.combat.over && S3.combat.overtime && S3.combat.dmgAmp > 1);
   let steps3 = 0;
   while (S3.combat && !S3.combat.over && steps3++ < 400) LT.stepCombat(S3, 0.2);
-  t('E11 hết 30s thì hòa (không treo máy)', S3.combat.over && S3.combat.winner === null);
+  t('E11b hiệp phụ luôn kết thúc ≤ 45s (không treo máy)', !S3.combat || S3.combat.over);
 
   const S4 = LT.createGame(558);
   S4.board[0] = { uid: 'p4', id: 'faust_2', star: 1, items: [] };

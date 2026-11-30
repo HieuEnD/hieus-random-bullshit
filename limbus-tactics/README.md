@@ -33,11 +33,14 @@ Game auto-battler kết hợp **lối chơi TFT (Đấu Trường Chân Lý)** v
 - **Chọn Lõi EGO kiểu Augment**: 3 lõi random với độ hiếm Bạc/Vàng/Cầu Vồng
 - **11 tộc hệ**: LCB, K Corp, W Corp, Dieci, Blade Lineage, Shi Hiệp Hội + Zwei Hiệp Hội, Cinq Hiệp Hội, Oufi Hiệp Hội, The Ring, Wuthering Heights
 - **🔒 Khóa cửa hàng**: bấm nút 🔒/🔓 để giữ shop qua vòng (giống TFT) — không khóa thì tự động roll shop mỗi vòng
-- **⏱ Hiệp phụ**: giao tranh kéo quá 30s thì vào hiệp phụ, sát thương tăng dần (+12%/s), hết 45s không ai chết thì hòa
+- **⏱ Hiệp phụ kiểu URF**: giao tranh kéo quá 30s thì vào hiệp phụ — quân đánh nhanh hơn (AS +10%/s) và sát thương tăng dần (+12%/s), hết 45s không ai chết thì hòa
 - **🏆 Lobby 8 người**: danh sách HP góc phải (BẠN + 7 bot), bot dần dần bị loại theo từng vòng, hiển thị hạng đạt được khi thua (#2→#8), sống sót cuối = Vô địch #1
 - **🏹 Kéo trang bị**: kéo mảnh trang bị từ khay dưới lên thả trực tiếp vào quân để gắn (giống TFT)
+- **📣 Banner kết quả kiểu TFT**: hết trận hiện banner THẮNG/THẤT BẠI tự tắt sau ~2.6s, quay lại chuẩn bị ngay — không còn modal chặn phải bấm Tiếp Tục
+- **🤖 Địch PvP = board của bot trong lobby**: mỗi bot có board riêng, mua quân & ghép sao theo stage; mỗi vòng PvP đấu với board của 1 bot còn sống (giống đấu với người thật)
+- **Sát thương người chơi kiểu TFT**: base theo stage (2→15) + 1/2/3 damage theo sao mỗi quân địch còn sống
 
-## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 73/73 PASS)
+## 🧪 Kiểm thử lỗi (`node tests/run_tests.js` → 74/74 PASS)
 
 **Ghép trang bị**: ghép 2 mảnh trong kho / trên thân quân ✓ · chặn ghép trang bị đã hoàn thiện ✓ · chặn gắn mảnh thứ 4 ✓ · chặn ghép khi đang combat ✓ · chỉ số cộng đúng ✓
 

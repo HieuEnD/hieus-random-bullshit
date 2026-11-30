@@ -14,7 +14,7 @@
   let S = null;
   const ui = { sel: null, combineMode: false, combatTimer: null, finishPending: false,
     statsOpen: false, lastStats: null, planDeadline: 0, planTick: null,
-    drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null };
+    drag: null, ghost: null, dropEl: null, dragSuppressClick: false, orbReward: null, bannerTimer: null, lobbyTick: null };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -64,7 +64,7 @@
   }
 
   function modalBlocking() {
-    return !!(S.pendingCore || S.pendingEncounter || S.pendingCarousel || ui.orbReward || ui.forceChestModal || ui.forceResult);
+    return !!(S.pendingCore || S.pendingEncounter || S.pendingCarousel || ui.orbReward || ui.forceChestModal);
   }
 
   function tickPlanning() {
@@ -453,7 +453,6 @@
 
   function renderModals() {
     if (S.over) { renderGameOverModal(); return; }
-    if (ui.forceResult) { renderResultModal(); return; }
     if (S.pendingCore) { renderCoreModal(); return; }
     if (S.pendingEncounter) { renderEncounterModal(); return; }
     if (S.pendingCarousel) { renderCarouselModal(); return; }
@@ -542,23 +541,7 @@
       '<button data-act="chestClose">Đóng</button></div>');
   }
 
-  function renderResultModal() {
-    const res = S.lastResult;
-    if (!res) { closeModal(); return; }
-    const title = res.win ? '🏆 CHIẾN THẮNG!' : res.draw ? '⚖ HÒA!' : '💀 THẤT BẠI';
-    const nextRound = LT.roundKey(Math.min(S.roundIndex, LT.TOTAL_ROUNDS - 1));
-    const nextKind = LT.isPve(S.roundIndex) ? '🐉 Đánh quái — sẽ nhả loot!' : '⚔ Đấu với đối thủ';
-    openModal('<h2>' + title + '</h2>' +
-      '<div class="enc-round">Chuẩn bị Vòng ' + nextRound + ' · ' + nextKind + '</div>' +
-      (S.players && S.players.length ? '<div class="result-line rank-line">Hạng hiện tại: <b>#' + (1 + S.players.filter(p => p.alive).length) + '/8</b></div>' : '') +
-      (res.dmg ? '<div class="result-line dmg">Mất ' + res.dmg + ' máu người chơi</div>' : '') +
-      '<div class="result-line">Thu nhập: +5 cơ bản' +
-      (res.interest ? ' + ' + res.interest + ' lãi' : '') +
-      (res.sBonus ? ' + ' + res.sBonus + ' chuỗi' : '') +
-      (res.pveGold ? ' + ' + res.pveGold + ' quái' : '') +
-      ' = <b class="gold-text">+' + res.income + '🪙</b></div>' +
-      '<div class="modal-actions"><button data-act="continue" class="primary">Tiếp Tục ➜</button></div>');
-  }
+
 
   function renderGameOverModal() {
     const { stage, r } = LT.roundOf(Math.min(S.roundIndex, LT.TOTAL_ROUNDS - 1));
@@ -566,6 +549,50 @@
       '<div class="result-line">Sống sót đến vòng ' + stage + '-' + r + ' — Hạng <b>#' + (S.placement || (1 + (S.players || []).filter(p => p.alive).length)) + '/8</b></div>' +
       '<div class="result-line">Hòm đã mở: ' + S.openedChests + ' · Lõi đã chọn: ' + S.chosenCores.filter(c => c !== 'skip').length + '/3</div>' +
       '<div class="modal-actions"><button data-act="restart" class="primary">↻ Chơi Lại</button></div>');
+  }
+
+  function showBanner(res) {
+    const el = $('banner');
+    if (!el) return;
+    if (!res) { el.className = ''; return; }
+    const kind = res.win ? 'win' : res.draw ? 'draw' : 'lose';
+    const title = res.win ? '🏆 THẮNG!' : res.draw ? '⚖ HÒA!' : '☠ THẤT BẠI';
+    const dmg = res.dmg ? ' — Mất ' + res.dmg + ' HP' : '';
+    const inc = '+' + res.income + '🥙';
+    el.innerHTML = '<div class="banner-title">' + title + dmg + '</div>' +
+      '<div class="banner-sub">Thu nhập ' + inc + ' · Chuẩn bị vòng ' + LT.roundKey(S.roundIndex) + '</div>';
+    el.className = 'show ' + kind;
+    clearTimeout(ui.bannerTimer);
+    ui.bannerTimer = setTimeout(() => { el.className = ''; }, 2600);
+  }
+
+  const LOBBY_BOTS = ['Jun', 'Vương', 'Khôi', 'Lam', 'Trâm', 'Duy', 'Thiện'];
+  function showLobbyScreen() {
+    const el = $('lobbyScreen');
+    if (!el) { start(Math.floor(Math.random() * 4294967295)); return; }
+    el.className = 'show';
+    const joined = ['BẠN'];
+    const draw = () => {
+      const slots = [];
+      for (let i = 0; i < 8; i++) {
+        const n = joined[i];
+        slots.push('<div class="lobby-slot' + (n ? ' filled' : '') + '">' +
+          '<span class="ls-ava">' + (n ? (i === 0 ? '🧑' : '🤖') : '·') + '</span>' +
+          '<span class="ls-name">' + (n ? esc(n) : 'Đang tìm người chơi...') + '</span>' +
+          (n ? '<span class="ls-ready">✓</span>' : '') + '</div>');
+      }
+      $('lobbySlots').innerHTML = slots.join('');
+      const go = $('lobbyGo');
+      go.disabled = joined.length < 8;
+      go.textContent = joined.length < 8 ? '⏳ ĐANG TÌM (' + joined.length + '/8)' : '▶ BẮT ĐẦU ĐẤU (8/8)';
+    };
+    draw();
+    clearInterval(ui.lobbyTick);
+    ui.lobbyTick = setInterval(() => {
+      if (joined.length > 7) { clearInterval(ui.lobbyTick); return; }
+      joined.push(LOBBY_BOTS[joined.length - 1]);
+      draw();
+    }, 300);
   }
 
   function finishRoundFlow() {
@@ -583,7 +610,7 @@
           const t = LT.ORB_TYPES[o.type] || LT.ORB_TYPES.blue;
           toast(t.icon + ' ' + t.name + ' rơi ra — nhấn vào quả cầu ở dưới để mở quà!', true);
         }
-        ui.forceResult = true;
+        showBanner(S.lastResult);
         render();
         startPlanning();
         if (!S.over) {
@@ -636,7 +663,12 @@
     else if (act === 'lockShop') { const r = LT.toggleShopLock(S); if (!fail(r)) { render(); toast(r.locked ? '🔒 Đã khóa cửa hàng!' : '🔓 Đã mở khóa cửa hàng.', true); } }
     else if (act === 'xp') { if (!fail(LT.buyXp(S))) { render(); toast('⬆ Mua 4 XP!', true); } }
     else if (act === 'fight') startCombatFlow();
-    else if (act === 'continue') { ui.forceResult = false; closeModal(); render(); }
+    else if (act === 'lobbyStart') {
+      const ls = $('lobbyScreen');
+      if (ls) ls.className = 'hidden';
+      clearInterval(ui.lobbyTick);
+      start(Math.floor(Math.random() * 4294967295));
+    }
     else if (act === 'chest') {
       if (S.chests <= 0) { toast(LT.REASONS.no_chest); return; }
       ui.lastChestReward = null;
@@ -935,7 +967,7 @@
     if (t) {
       $('menuRoot').className = '';
       $('menuRoot').innerHTML = '';
-      start(Math.floor(Math.random() * 4294967295));
+      showLobbyScreen();
     }
   });
 

@@ -840,3 +840,58 @@ button { font-family: inherit; cursor: pointer; }
 /* chest reward display */
 .reward-icon { font-size: 40px; margin: 10px 0 4px; filter: drop-shadow(0 0 14px rgba(240, 200, 110, .5)); }
 .reward-name { font-size: 17px; font-weight: 800; color: var(--gold-hi); margin-bottom: 8px; }
+
+/* ================= RESULT BANNER (TFT-style, non-blocking) ================= */
+#banner {
+  position: absolute; top: 22%; left: 50%; transform: translateX(-50%) scale(.9);
+  min-width: 300px; max-width: 460px;
+  padding: 14px 34px; text-align: center;
+  background: linear-gradient(180deg, rgba(10, 20, 36, .96), rgba(10, 20, 36, .88));
+  border: 1px solid var(--border-hi);
+  border-radius: 6px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, .6);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 60;
+}
+#banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.banner-title { font-size: 26px; font-weight: 800; letter-spacing: .06em; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.banner-sub { margin-top: 4px; font-size: 12px; color: var(--text-dim); }
+#banner.win .banner-title { color: #ffd98a; }
+#banner.lose .banner-title { color: #ff6a75; }
+#banner.draw .banner-title { color: #9fb2c8; }
+#banner.win { border-color: rgba(200, 170, 110, .7); }
+#banner.lose { border-color: rgba(200, 70, 80, .6); }
+
+/* ================= PRE-GAME LOBBY SCREEN ================= */
+#lobbyScreen {
+  position: absolute; inset: 0; z-index: 90;
+  display: none; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #12253e 0%, #070e18 70%);
+}
+#lobbyScreen.show { display: flex; }
+#lobbyScreen.hidden { display: none; }
+.lobby-box {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 34px 44px;
+  background: linear-gradient(180deg, #101f33, #0a1422);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .8), 0 0 60px rgba(200, 170, 110, .12);
+}
+#lobbySlots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 380px; }
+.lobby-slot {
+  display: flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 12px;
+  background: rgba(8, 16, 28, .8);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 13px; color: #5a6a7e;
+}
+.lobby-slot.filled { color: var(--text); border-color: var(--border-hi); }
+.lobby-slot.filled:first-child, .lobby-slot:first-child.filled { border-color: var(--gold); }
+.ls-ava { font-size: 16px; }
+.ls-name { flex: 1; font-weight: 600; }
+.ls-ready { color: #35e0c2; font-weight: 800; }
+#lobbyGo { margin-top: 6px; padding: 10px 30px; font-size: 15px; }
+#lobbyGo:disabled { opacity: .45; cursor: wait; }
