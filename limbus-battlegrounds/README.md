@@ -4,7 +4,8 @@ Game PvP đấu trường trên Roblox, lấy cảm hứng từ Limbus Company v
 
 ## Tính năng
 
-- 12 Sinner, mỗi người một vũ khí + bộ 4 kỹ năng riêng (được gắn thẳng vào tay nhân vật khi spawn, kèm hiệu ứng trail sáng theo màu vũ khí).
+- 12 Sinner, mỗi người một vũ khí + bộ 4 kỹ năng riêng.
+- **Model vũ khí dựng tự động theo đúng archetype Limbus** (module `WeaponBuilder.lua`): katana cong có tsuba + quấn tay, rapier mũi nhọn có chuông che, giáo dài mũi nhọn, đại kiếm có rãnh fuller phát sáng, zweihander có ricasso, jian có tua, hái cao su có mũi nảy, rìu có lưỡi + gai sau, cleaver... — tự gắn vào tay nhân vật khi spawn, kèm hiệu ứng trail sáng theo màu vũ khí.
 - Combo chuột trái 4 đòn, đòn cuối đánh nặng hơn và đẩy lùi đối thủ.
 - Kỹ năng phân loại: chém hình cung (Cone), lướt vào cận chiến (Lunge), xoay tròn (AoE), sóng kiếm (Projectile), thế trận tăng damage + tốc độ (Buff/Stance).
 - Lướt (Q), đỡ đòn (F, giảm 70% sát thương từ hướng trước), chọn Sinner (T).

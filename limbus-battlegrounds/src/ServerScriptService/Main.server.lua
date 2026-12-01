@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 
 local SinnerData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SinnerData"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local WeaponBuilder = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponBuilder"))
 
 local M1 = {
 	Damage = 7,
@@ -206,79 +207,7 @@ local function buildWeapon(player, character)
 	if not data then
 		return
 	end
-	local weapon = data.Weapon
-
-	local arm = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
-	if not arm then
-		return
-	end
-
-	local old = character:FindFirstChild("Weapon")
-	if old then
-		old:Destroy()
-	end
-
-	local model = Instance.new("Model")
-	model.Name = "Weapon"
-
-	local function newPart(name, size, color, material)
-		local part = Instance.new("Part")
-		part.Name = name
-		part.Size = size
-		part.Color = color
-		part.Material = material or Enum.Material.Metal
-		part.CanCollide = false
-		part.Massless = true
-		return part
-	end
-
-	local handle = newPart("Handle", Vector3.new(0.35, 1.2, 0.35), weapon.Handle, Enum.Material.Wood)
-	handle.CFrame = arm.CFrame * CFrame.new(0, -0.9, 0)
-
-	local guard = newPart("Guard", Vector3.new(0.9, 0.25, 0.5), weapon.Handle)
-	guard.CFrame = handle.CFrame * CFrame.new(0, 0.6, 0)
-
-	local blade = newPart("Blade", Vector3.new(0.25, weapon.Length, weapon.Width), weapon.Color)
-	blade.CFrame = handle.CFrame * CFrame.new(0, 0.65, 0) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, weapon.Length / 2, 0)
-
-	local edge = newPart("Edge", Vector3.new(0.3, weapon.Length, weapon.Width * 0.35), weapon.Color)
-	edge.Material = Enum.Material.Neon
-	edge.CFrame = blade.CFrame * CFrame.new(0, 0, weapon.Width * 0.3)
-
-	for _, part in ipairs({ handle, guard, blade, edge }) do
-		part.Parent = model
-	end
-
-	local function weldTo(part0, part1)
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = part0
-		weld.Part1 = part1
-		weld.Parent = part0
-	end
-
-	weldTo(arm, handle)
-	weldTo(handle, guard)
-	weldTo(handle, blade)
-	weldTo(blade, edge)
-
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, weapon.Length / 2, 0)
-	a0.Parent = blade
-
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -weapon.Length / 2, 0)
-	a1.Parent = blade
-
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Color = ColorSequence.new(weapon.Color)
-	trail.Lifetime = 0.15
-	trail.Transparency = NumberSequence.new(0.4, 1)
-	trail.LightEmission = 0.8
-	trail.Parent = blade
-
-	model.Parent = character
+	WeaponBuilder.build(character, data.Weapon)
 end
 
 local function doAttack(player)
