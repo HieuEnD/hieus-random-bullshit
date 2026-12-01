@@ -9,6 +9,7 @@ Game PvP đấu trường trên Roblox, lấy cảm hứng từ Limbus Company v
 - Combo chuột trái 4 đòn, đòn cuối đánh nặng hơn và đẩy lùi đối thủ.
 - Kỹ năng phân loại: chém hình cung (Cone), lướt vào cận chiến (Lunge), xoay tròn (AoE), sóng kiếm (Projectile), thế trận tăng damage + tốc độ (Buff/Stance).
 - Lướt (Q), đỡ đòn (F, giảm 70% sát thương từ hướng trước), chọn Sinner (T).
+- Giao diện phong cách battlegrounds hiện đại (tham khảo Jujutsu Shenanigans): slot kỹ năng bo góc viền màu Sinner, hồi chiêu rút cạn kèm số đếm, thanh máu gradient mượt, kill feed sọc đỏ, bảng chọn Sinner có hover glow.
 - Kill feed, thanh máu, thanh kỹ năng hiển thị thời gian hồi chiêu theo thời gian thực.
 - Map đấu trường dựng tự động: sân trung tâm, tường, 8 cột đèn đỏ, 5 dummy tập luyện, 4 điểm spawn.
 
@@ -17,7 +18,7 @@ Game PvP đấu trường trên Roblox, lấy cảm hứng từ Limbus Company v
 | Phím | Hành động |
 | --- | --- |
 | Chuột trái | Combo chém 4 đòn (đòn 4 là đòn nặng) |
-| Z / X / C / V | 4 kỹ năng của Sinner hiện tại |
+| 1 / 2 / 3 / 4 | 4 kỹ năng của Sinner hiện tại |
 | Q | Lướt về phía trước |
 | F (giữ) | Đỡ đòn |
 | T | Mở bảng chọn Sinner |

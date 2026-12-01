@@ -5,10 +5,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
 local skillKeys = {
-	[Enum.KeyCode.Z] = 1,
-	[Enum.KeyCode.X] = 2,
-	[Enum.KeyCode.C] = 3,
-	[Enum.KeyCode.V] = 4,
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
 }
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
