@@ -258,7 +258,25 @@ local function buildSpawns()
 	end
 end
 
+local function cleanupOldMap()
+	for _, name in ipairs({ "Arena", "CenterPlaza", "Dummies", "Ground", "CitySign", "Plaza" }) do
+		local obj = workspace:FindFirstChild(name)
+		if obj then
+			obj:Destroy()
+		end
+	end
+
+	for _, obj in ipairs(workspace:GetChildren()) do
+		if obj:IsA("SpawnLocation") then
+			obj:Destroy()
+		elseif obj:IsA("Part") and (obj.Name == "Part" or obj.Name == "") then
+			obj:Destroy()
+		end
+	end
+end
+
 buildLighting()
+cleanupOldMap()
 
 makePart("Ground", Vector3.new(400, 2, 400), Color3.fromRGB(70, 72, 76), Enum.Material.Concrete, CFrame.new(0, -1, 0))
 
@@ -276,3 +294,5 @@ for i, angleDeg in ipairs({ 20, 90, 160, 250, 320 }) do
 	local a = math.rad(angleDeg)
 	makeDummy("Training Dummy " .. i, Vector3.new(math.cos(a) * 18, 2.6, math.sin(a) * 18))
 end
+
+print("[MapBuilder] LIMBUS CITY da dung xong! Neu ban thay dong nay trong Output thi map moi da chay.")

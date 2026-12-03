@@ -207,7 +207,12 @@ local function buildWeapon(player, character)
 	if not data then
 		return
 	end
-	WeaponBuilder.build(character, data.Weapon)
+	local weaponModel = WeaponBuilder.build(character, data.Weapon)
+	if weaponModel then
+		print("[Main] Da gan vu khi " .. data.Weapon.Name .. " cho " .. player.Name)
+	else
+		warn("[Main] Khong gan duoc vu khi cho " .. player.Name .. " - kiem tra module WeaponBuilder trong ReplicatedStorage/Shared")
+	end
 end
 
 local function doAttack(player)
