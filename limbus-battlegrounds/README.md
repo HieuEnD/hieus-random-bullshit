@@ -11,7 +11,8 @@ Game PvP đấu trường trên Roblox, lấy cảm hứng từ Limbus Company v
 - Lướt (Q), đỡ đòn (F, giảm 70% sát thương từ hướng trước), chọn Sinner (T).
 - Giao diện phong cách battlegrounds hiện đại (tham khảo Jujutsu Shenanigans): slot kỹ năng bo góc viền màu Sinner, hồi chiêu rút cạn kèm số đếm, thanh máu gradient mượt, kill feed sọc đỏ, bảng chọn Sinner có hover glow.
 - Kill feed, thanh máu, thanh kỹ năng hiển thị thời gian hồi chiêu theo thời gian thực.
-- Map đấu trường dựng tự động: sân trung tâm, tường, 8 cột đèn đỏ, 5 dummy tập luyện, 4 điểm spawn.
+- Map thành phố LIMBUS CITY dựng tự động, ánh sáng ban ngày sáng rõ: giao lộ nhựa có vạch kẻ, vỉa hè, 24 tòa nhà cao thấp với dãy cửa sổ phát sáng, đèn đường ấm có PointLight, quảng trường marble trung tâm với đài obelisk đỏ + thảm đỏ để PvP, 5 dummy tập luyện, 4 điểm spawn.
+- Model vũ khí dựng chi tiết từ parts (katana cong có tsuba + quấn tay, rapier chuông che, giáo có cổ + cánh, đại kiếm guard chữ thập + rãnh fuller, zweihander ricasso, rìu lưỡi + gai, cleaver đinh tán...), tay cầm nghiêng tự nhiên, lưỡi thép sáng thay vì khối neon.
 
 ## Điều khiển
 
